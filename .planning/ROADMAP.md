@@ -1,0 +1,153 @@
+# Roadmap: Amend
+
+**Created:** 2026-06-25
+**Phases:** 6
+**Requirements:** 48
+**Granularity:** Standard
+
+## Phase Overview
+
+| # | Phase | Goal | Requirements | Success Criteria |
+|---|-------|------|--------------|------------------|
+| 1 | Foundation + Map Core | Auth, database, and the living heatmap rendering | AUTH-01,02,03, MAP-01,02,03,04,05,06, INFR-02,04 | 5 |
+| 2 | AI + Issue Reporting | Zero-friction report flow with Gemini categorization | REPT-01,02,03,04,05,06,07, AI-01,02,03, INFR-03 | 4 |
+| 3 | Verification + Status Lifecycle | Community verification chain and full status state machine | VERF-01,02,03,04,05, STAT-01,02,03,04,05,06,07, AI-06 | 5 |
+| 4 | SLA + Gamification | Time pressure and engagement mechanics | SLA-01,02,03, GAME-01,02,03,04,05 | 4 |
+| 5 | Dashboards + AI Features | Role-specific views, insights, letters, notifications | AUTH-04, AI-04,05, DASH-01,02,03,04, NOTF-01,02 | 5 |
+| 6 | Polish + Deploy | Production-ready, demo-rehearsed, deployed | INFR-01 | 3 |
+
+---
+
+## Phase 1: Foundation + Map Core
+
+**Goal:** Set up auth, database schema, and render the living heatmap — the core product surface.
+
+**Requirements:** AUTH-01, AUTH-02, AUTH-03, MAP-01, MAP-02, MAP-03, MAP-04, MAP-05, MAP-06, INFR-02, INFR-04
+
+**Depends on:** Nothing (first phase)
+
+**Success Criteria:**
+1. User can sign in with Google and session persists across refresh
+2. Google Map renders full-screen with deck.gl HeatmapLayer showing weighted issue density
+3. Issue pins render with correct status colors and category filter chips toggle visibility
+4. Heatmap responds to data changes (adding/resolving issues changes intensity)
+5. WebGL2 detection in place with fallback for unsupported devices
+
+**UI hint:** yes
+
+**Research flag:** deck.gl + Google Maps integration; WebGL2 fallback strategy
+
+---
+
+## Phase 2: AI + Issue Reporting
+
+**Goal:** Enable zero-friction issue reporting — snap a photo, AI handles categorization, pin appears on map.
+
+**Requirements:** REPT-01, REPT-02, REPT-03, REPT-04, REPT-05, REPT-06, REPT-07, AI-01, AI-02, AI-03, INFR-03
+
+**Depends on:** Phase 1
+
+**Success Criteria:**
+1. User can upload/capture photo, get AI categorization in <3s, and submit issue
+2. Photo compressed client-side and stored in Supabase Storage with signed URL retrieval
+3. Gemini returns structured JSON category+severity; parse failures fall back gracefully
+4. New issue pin appears on map immediately after submission; heatmap updates
+
+**UI hint:** yes
+
+**Research flag:** Gemini structured output; image preprocessing; HEIC handling
+
+---
+
+## Phase 3: Verification + Status Lifecycle
+
+**Goal:** Community verification chain with geofencing and full claim/resolve lifecycle with AI photo verification.
+
+**Requirements:** VERF-01, VERF-02, VERF-03, VERF-04, VERF-05, STAT-01, STAT-02, STAT-03, STAT-04, STAT-05, STAT-06, STAT-07, AI-06
+
+**Depends on:** Phase 2
+
+**Success Criteria:**
+1. User within 500m can upvote; 3 upvotes auto-transitions to Verified (server-side Haversine check)
+2. Geolocation accuracy check rejects inaccurate positions and offers manual pin alternative
+3. Repairer can Claim → In Progress → upload resolution photo → AI verifies → Resolved
+4. Unclaim reverts to Verified; Reopen returns Resolved to Verified (preserving verification)
+5. Full status history timeline recorded with actor and timestamp
+
+**UI hint:** yes
+
+**Research flag:** Haversine in Prisma raw queries; state machine guards; geolocation UX
+
+---
+
+## Phase 4: SLA + Gamification
+
+**Goal:** Add time pressure via SLA breach detection and engagement via XP, badges, and leaderboard.
+
+**Requirements:** SLA-01, SLA-02, SLA-03, GAME-01, GAME-02, GAME-03, GAME-04, GAME-05
+
+**Depends on:** Phase 3
+
+**Success Criteria:**
+1. SLA deadline auto-computed per issue; overdue issues marked red on map and in dashboards
+2. XP correctly awarded for all tracked actions (report, verify, resolve, verified-bonus)
+3. At least 4 badges awarded at correct milestones with separate citizen/repairer pools
+4. Leaderboard renders top reporters with weekly/all-time toggle and zone filter
+
+**UI hint:** yes
+
+**Research flag:** None — standard patterns (datetime math, counter increments)
+
+---
+
+## Phase 5: Dashboards + AI Features
+
+**Goal:** Role-specific dashboards, AI complaint letters, AI insights, email notifications.
+
+**Requirements:** AUTH-04, AI-04, AI-05, DASH-01, DASH-02, DASH-03, DASH-04, NOTF-01, NOTF-02
+
+**Depends on:** Phase 4
+
+**Success Criteria:**
+1. Repairer dashboard shows issues sorted overdue-first with claim/resolve actions
+2. Admin dashboard shows aggregate stats + Civic Health Score per zone (0-100, color-coded)
+3. AI Insights panel surfaces top risk zones and recurring patterns from issue history
+4. Complaint letter generates formal letter from issue data in <3s with copy/download
+5. Email notifications fire on status changes via Resend with clean templates
+
+**UI hint:** yes
+
+**Research flag:** Prompt engineering for insights; Resend integration
+
+---
+
+## Phase 6: Polish + Deploy
+
+**Goal:** Production deploy, seed data for all roles, demo flow rehearsed, error/loading states polished.
+
+**Requirements:** INFR-01
+
+**Depends on:** Phase 5
+
+**Success Criteria:**
+1. App deployed on Vercel with production build passing (no build errors)
+2. Seed script creates demo data for citizen, repairer, and admin flows
+3. 60-90s demo flow executes end-to-end without dead ends or errors
+
+**UI hint:** yes
+
+**Research flag:** None — polish and deployment
+
+---
+
+## Coverage Verification
+
+**Total v1 requirements:** 48
+**Mapped to phases:** 48
+**Unmapped:** 0 ✓
+
+All requirements have exactly one owning phase.
+
+---
+*Roadmap created: 2026-06-25*
+*Last updated: 2026-06-25 after initial creation*
