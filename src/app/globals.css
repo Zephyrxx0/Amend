@@ -10,6 +10,17 @@
   }
 }
 
+/* Phase 2 report flow animations */
+@keyframes scan-sweep {
+  0%   { background-position: 0% -100%; }
+  100% { background-position: 0% 200%; }
+}
+
+@keyframes pulse-expand {
+  0%   { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.5); }
+}
+
 @layer base {
   .theme {
     --font-heading: var(--font-sans);
