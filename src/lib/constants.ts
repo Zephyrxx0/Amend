@@ -22,3 +22,39 @@ export const STATUS_PIN_COLORS: Record<IssueStatus | "OVERDUE", string> = {
 
 // D-09: Mumbai city center
 export const MUMBAI_CENTER = { lat: 19.076, lng: 72.877 };
+
+// ─── Phase 4: SLA + Gamification ──────────────────────────────────────────────
+
+/** D-01: SLA durations by severity. Low=96h (4d), Medium=72h (3d), High=48h (2d) */
+export const SLA_CONFIG: Record<number, number> = {
+  1: 96, // Low
+  2: 72, // Medium
+  3: 48, // High
+} as const;
+
+/** Compute slaDeadline from severity + creation time */
+export function computeSlaDeadline(severity: number, createdAt?: Date): Date {
+  const hours = SLA_CONFIG[severity] ?? 72;
+  const base = createdAt ?? new Date();
+  return new Date(base.getTime() + hours * 60 * 60 * 1000);
+}
+
+/** D-15: 4 badge definitions. Pool: CITIZEN or REPAIRER. */
+export const BADGE_DEFINITIONS = [
+  { name: "Road Watcher", description: "Report 5 issues", pool: "CITIZEN" as const, threshold: 5, icon: "eye" },
+  { name: "Water Guardian", description: "Cast 10 upvotes", pool: "CITIZEN" as const, threshold: 10, icon: "droplets" },
+  { name: "Community Hero", description: "Earn 50 total XP", pool: "CITIZEN" as const, threshold: 50, icon: "heart" },
+  { name: "City Fixer", description: "Resolve 3 issues", pool: "REPAIRER" as const, threshold: 3, icon: "wrench" },
+];
+
+/** Mumbai neighborhoods for zone filter (GAME-05). Values match Issue.zone from seed data. */
+export const MUMBAI_ZONES = [
+  "Bandra",
+  "Andheri",
+  "Powai",
+  "Colaba",
+  "Dadar",
+  "Juhu",
+  "Worli",
+  "Borivali",
+] as const;

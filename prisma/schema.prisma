@@ -73,6 +73,7 @@ model User {
   emailVerified DateTime?
   image         String?
   role          Role      @default(CITIZEN) // D-06: all new sign-ins start as CITIZEN
+  xp            Int       @default(0)
   createdAt     DateTime  @default(now())
 
   accounts      Account[]
@@ -81,6 +82,8 @@ model User {
   claimedIssues Issue[]         @relation("ClaimedBy")
   upvotes       Upvote[]
   statusChanges StatusHistory[]
+  xpHistory     XPHistory[]
+  userBadges    UserBadge[]
 }
 
 model Category {
@@ -100,6 +103,7 @@ model Issue {
   status             IssueStatus @default(REPORTED)
   lat                Float // D-16: Float (not Decimal, not PostGIS — Prisma has no PostGIS support #2789)
   lng                Float
+  zone               String? // Mumbai neighborhood for leaderboard filtering (GAME-05)
   categoryId         String
   reporterId         String
   createdAt          DateTime    @default(now())
@@ -115,6 +119,7 @@ model Issue {
   claimedBy     User?           @relation("ClaimedBy", fields: [claimedById], references: [id])
   upvotes       Upvote[]
   statusHistory StatusHistory[]
+  xpHistory     XPHistory[]
 
   @@index([categoryId])
   @@index([status])
@@ -149,4 +154,41 @@ model StatusHistory {
   changer User  @relation(fields: [changedById], references: [id])
 
   @@index([issueId, changedAt])
+}
+
+model XPHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int // +5, +10, +20, +30
+  source    String // REPORT, UPVOTE, VERIFIED_BONUS, RESOLVE
+  issueId   String? // nullable — future XP sources may not have an issue
+  createdAt DateTime @default(now())
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  issue Issue? @relation(fields: [issueId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([issueId])
+}
+
+model Badge {
+  id          String @id @default(cuid())
+  name        String @unique
+  description String
+  pool        String // "CITIZEN" or "REPAIRER"
+  threshold   Int // XP amount or count to earn
+  icon        String // lucide icon name (e.g., "eye", "droplets")
+
+  users UserBadge[]
+}
+
+model UserBadge {
+  userId   String
+  badgeId  String
+  earnedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
 }

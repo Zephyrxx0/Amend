@@ -26,6 +26,8 @@ export interface Issue {
   claimedById?: string | null;
   claimedAt?: Date | null;
   resolutionPhotoUrl?: string | null;
+  // Phase 4
+  zone?: string | null;
 }
 
 export interface IssueWithCategory extends Issue {
@@ -95,4 +97,45 @@ export interface StatusHistoryEntry {
 export interface GuardError {
   code: string;
   message: string;
+}
+
+// ─── Phase 4 types ────────────────────────────────────────────────────────────
+
+/** XP history entry for audit trail */
+export interface XPHistoryEntry {
+  id: string;
+  userId: string;
+  amount: number;
+  source: "REPORT" | "UPVOTE" | "VERIFIED_BONUS" | "RESOLVE";
+  issueId: string | null;
+  createdAt: Date;
+}
+
+/** Badge definition (seeded from constants, stored in DB) */
+export interface BadgeDef {
+  id?: string;
+  name: string;
+  description: string;
+  pool: "CITIZEN" | "REPAIRER";
+  threshold: number;
+  icon: string;
+}
+
+/** User badge junction */
+export interface UserBadgeEntry {
+  userId: string;
+  badgeId: string;
+  earnedAt: Date;
+  badge?: BadgeDef;
+}
+
+/** Leaderboard entry returned by /api/leaderboard */
+export interface LeaderboardEntry {
+  userId: string;
+  name: string | null;
+  image: string | null;
+  role: string;
+  xp: number;
+  badges: { name: string; icon: string }[];
+  rank?: number;
 }
