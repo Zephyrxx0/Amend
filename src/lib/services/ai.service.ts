@@ -188,3 +188,138 @@ export async function categorizePhoto(
     return FALLBACK_RESULT;
   }
 }
+
+// ─── Phase 5: Complaint Letter (AI-04) ───────────────────────────────────────
+
+export const LetterSchema = z.object({
+  subject: z.string().min(5).max(120),
+  body: z.string().min(50).max(3000),
+  formattedDate: z.string(),
+});
+
+export type ComplaintLetter = z.infer<typeof LetterSchema>;
+
+export const FALLBACK_LETTER: ComplaintLetter = {
+  subject: "Complaint Letter Unavailable",
+  body: "We could not generate your complaint letter at this time. Please try again.",
+  formattedDate: new Date().toLocaleDateString("en-IN"),
+};
+
+const COMPLAINT_LETTER_SYSTEM_PROMPT =
+  "You are a civic complaint letter writer for citizens in Mumbai, India. " +
+  "Write formal, respectful letters addressed to the appropriate municipal authority. " +
+  "Use Indian English conventions (e.g., 'Honourable Sir/Madam', Indian date format). " +
+  "Structure: Subject line → formal salutation → 2-3 paragraph body describing the issue, its impact, and the requested action → closing with 'Sincerely'. " +
+  "CRITICAL: Use ONLY the provided issue data. Never invent details, locations, names, or dates. " +
+  "Output valid JSON with keys: subject, body, formattedDate.";
+
+export async function generateComplaintLetter(issueData: {
+  category: string;
+  severity: string;
+  description: string;
+  location: string;
+  dateReported: string;
+}): Promise<ComplaintLetter> {
+  try {
+    const result = await withRetry(() =>
+      ai.models.generateContent({
+        model: "gemini-2.5-pro",
+        config: {
+          responseMimeType: "application/json",
+          responseJsonSchema: {
+            type: Type.OBJECT,
+            properties: {
+              subject: { type: Type.STRING },
+              body: { type: Type.STRING },
+              formattedDate: { type: Type.STRING },
+            },
+            propertyOrdering: ["subject", "body", "formattedDate"],
+            required: ["subject", "body", "formattedDate"],
+          },
+          systemInstruction: COMPLAINT_LETTER_SYSTEM_PROMPT,
+          temperature: 0.7,
+          maxOutputTokens: 2048,
+        },
+        contents: [{ parts: [{ text: JSON.stringify(issueData) }] }],
+      })
+    );
+    const text = result.text ?? "";
+    const parsed = JSON.parse(stripCodeFences(text));
+    const validated = LetterSchema.safeParse(parsed);
+    if (validated.success) return validated.data;
+    console.error("[ai.service] generateComplaintLetter Zod failed:", validated.error.issues);
+    return FALLBACK_LETTER;
+  } catch (err) {
+    console.error("[ai.service] generateComplaintLetter failed:", err);
+    return FALLBACK_LETTER;
+  }
+}
+
+// ─── Phase 5: AI Insights (AI-05) ─────────────────────────────────────────────
+
+export const InsightSchema = z.object({
+  topRiskZones: z.array(z.object({
+    zone: z.string(),
+    openCount: z.number().int().min(0),
+    overdueCount: z.number().int().min(0),
+    avgSeverity: z.number().min(1).max(3),
+    insight: z.string().max(300),
+  })).min(1).max(5),
+  recurringIssues: z.array(z.object({
+    category: z.string(),
+    count: z.number().int().min(0),
+    trend: z.enum(["rising", "stable", "declining"]),
+    insight: z.string().max(300),
+  })).min(1).max(6),
+  responseTime: z.object({
+    avgDaysToResolve: z.number().min(0),
+    trend: z.enum(["improving", "stable", "worsening"]),
+    insight: z.string().max(300),
+  }),
+});
+
+export type CivicInsights = z.infer<typeof InsightSchema>;
+
+const INSIGHTS_SYSTEM_PROMPT =
+  "You are a civic analytics AI for Mumbai. Analyze the provided snapshot of unresolved civic issues. " +
+  "Return structured JSON identifying top risk zones, recurring issue patterns, and response time trends. " +
+  "Base all insights strictly on the provided data. Be concise and actionable.";
+
+export async function generateInsights(snapshot: import("@/types").InsightSnapshot): Promise<CivicInsights> {
+  const result = await withRetry(() =>
+    ai.models.generateContent({
+      model: "gemini-2.5-pro",
+      config: {
+        responseMimeType: "application/json",
+        responseJsonSchema: {
+          type: Type.OBJECT,
+          properties: {
+            topRiskZones: { type: Type.ARRAY, items: { type: Type.OBJECT,
+              properties: { zone: { type: Type.STRING }, openCount: { type: Type.NUMBER }, overdueCount: { type: Type.NUMBER }, avgSeverity: { type: Type.NUMBER }, insight: { type: Type.STRING } },
+              required: ["zone", "openCount", "overdueCount", "avgSeverity", "insight"],
+            }},
+            recurringIssues: { type: Type.ARRAY, items: { type: Type.OBJECT,
+              properties: { category: { type: Type.STRING }, count: { type: Type.NUMBER }, trend: { type: Type.STRING }, insight: { type: Type.STRING } },
+              required: ["category", "count", "trend", "insight"],
+            }},
+            responseTime: { type: Type.OBJECT,
+              properties: { avgDaysToResolve: { type: Type.NUMBER }, trend: { type: Type.STRING }, insight: { type: Type.STRING } },
+              required: ["avgDaysToResolve", "trend", "insight"],
+            },
+          },
+          propertyOrdering: ["topRiskZones", "recurringIssues", "responseTime"],
+          required: ["topRiskZones", "recurringIssues", "responseTime"],
+        },
+        systemInstruction: INSIGHTS_SYSTEM_PROMPT,
+        temperature: 0.2,
+        maxOutputTokens: 1500,
+      },
+      contents: [{ parts: [{ text: JSON.stringify(snapshot) }] }],
+    })
+  );
+  const text = result.text ?? "";
+  const parsed = JSON.parse(stripCodeFences(text));
+  const validated = InsightSchema.safeParse(parsed);
+  if (validated.success) return validated.data;
+  throw new Error("AI insights generation produced invalid output");
+}
