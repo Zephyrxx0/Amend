@@ -175,17 +175,17 @@ Plans:
 **Plans:** 5 plans
 Plans:
 **Wave 0**
-- [ ] 05-01-PLAN.md — Foundation: resend + react-email install, Phase 5 types, test scaffold, email service + templates (NOTF-01, NOTF-02)
+- [x] 05-01-PLAN.md — Foundation: resend + react-email install, Phase 5 types, test scaffold, email service + templates (NOTF-01, NOTF-02)
 
 **Wave 1** *(blocked on Wave 0 completion)*
-- [ ] 05-02-PLAN.md — AI service extensions (complaint letter + insights) + dashboard service (repairer queue, admin stats, health scores, role promotion) (AI-04, AI-05, DASH-01, DASH-02, DASH-04)
+- [x] 05-02-PLAN.md — AI service extensions (complaint letter + insights) + dashboard service (repairer queue, admin stats, health scores, role promotion) (AI-04, AI-05, DASH-01, DASH-02, DASH-04)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 05-03-PLAN.md — API routes + Server Actions (complaint, insights, admin, status email integration) + middleware role gating (AUTH-04, AI-04, AI-05, DASH-01, DASH-02, DASH-04, NOTF-01)
+- [x] 05-03-PLAN.md — API routes + Server Actions (complaint, insights, admin, status email integration) + middleware role gating (AUTH-04, AI-04, AI-05, DASH-01, DASH-02, DASH-04, NOTF-01)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 05-04-PLAN.md — Dashboard pages (/repairer + /admin) + components (RepairerQueueTable, AdminStatsGrid, CivicHealthScore, AIInsightsPanel, UserManagement) (AUTH-04, DASH-01, DASH-02, DASH-03, DASH-04)
-- [ ] 05-05-PLAN.md — UI Integration: UserMenu dashboard links, InfoWindowActions complaint letter button, ComplaintLetterSheet bottom sheet (AI-04)
+- [x] 05-04-PLAN.md — Dashboard pages (/repairer + /admin) + components (RepairerQueueTable, AdminStatsGrid, CivicHealthScore, AIInsightsPanel, UserManagement) (AUTH-04, DASH-01, DASH-02, DASH-03, DASH-04)
+- [x] 05-05-PLAN.md — UI Integration: UserMenu dashboard links, InfoWindowActions complaint letter button, ComplaintLetterSheet bottom sheet (AI-04)
 
 ---
 
