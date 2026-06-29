@@ -101,10 +101,11 @@ Amber `#F59E0B` and its variants (`amber-500`, `amber-600` for text on white) ar
 2. **Generate complaint letter button** — primary filled button, `bg-amber-500 hover:bg-amber-600 text-white`, in the info window
 3. **Generate insights button** — primary filled button, `bg-amber-500 hover:bg-amber-600 text-white`, in the admin AI Insights panel
 4. **SuppressInsights button** — secondary outline button, `border-amber-500 text-amber-600`, for retry after failed generation
-5. **Civic Health Score zone cards** — `border-l-4 border-amber-500` for zones in the "Fair" (yellow, 40-69) health range
-6. **Complaint letter sheet** — decorative header accent bar `h-1 bg-amber-500` at top of SheetContent
-7. **Email templates** — amber branding stripe in react-email templates (inline style: `background-color: #F59E0B`)
-8. **Focus ring** — `focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2` on all interactive elements
+5. **Civic Health Score zone cards** — `border-l-4 border-amber-500` for zones in the "Adequate" (amber, 60-79) health range
+6. **Promote to Repairer button** — primary button, `bg-amber-500 hover:bg-amber-600 text-white`, in the admin user management section
+7. **Complaint letter sheet** — decorative header accent bar `h-1 bg-amber-500` at top of SheetContent
+8. **Email templates** — amber branding stripe in react-email templates (inline style: `background-color: #F59E0B`)
+9. **Focus ring** — `focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2` on all interactive elements
 
 ### Civic Health Score color coding (semantic, not in 60/30/10)
 
@@ -164,7 +165,7 @@ Every piece of user-facing text in Phase 5. The planner and executor MUST use th
 | Table column · Status | "Status" |
 | Table column · SLA | "SLA" |
 | Table column · Actions | "Actions" |
-| Action button · Claim | "Claim" |
+| Action button · Claim | "Claim Issue" |
 | Action button · View | "View on map" |
 | Overdue badge | "Overdue" |
 | SLA countdown (positive) | "{n}d left" |
@@ -229,8 +230,8 @@ Every piece of user-facing text in Phase 5. The planner and executor MUST use th
 | Promote button | "Promote to Repairer" |
 | Confirmation dialog title | "Promote to Repairer?" |
 | Confirmation dialog body | "Promote {user name} from Citizen to Repairer? They will gain access to the repair queue and claim capabilities." |
-| Confirm button | "Promote" |
-| Cancel button | "Cancel" |
+| Confirm button | "Confirm Promotion" |
+| Cancel button | "Keep as Citizen" |
 | Success toast | "{user name} promoted to Repairer" |
 | Error toast | "Couldn't promote user. Try again." |
 
