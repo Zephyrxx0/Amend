@@ -75,9 +75,12 @@ model User {
   role          Role      @default(CITIZEN) // D-06: all new sign-ins start as CITIZEN
   createdAt     DateTime  @default(now())
 
-  accounts Account[]
-  sessions Session[]
-  issues   Issue[]   @relation("ReportedBy")
+  accounts      Account[]
+  sessions      Session[]
+  issues        Issue[]         @relation("ReportedBy")
+  claimedIssues Issue[]         @relation("ClaimedBy")
+  upvotes       Upvote[]
+  statusChanges StatusHistory[]
 }
 
 model Category {
@@ -89,24 +92,61 @@ model Category {
 }
 
 model Issue {
-  id          String      @id @default(cuid())
-  title       String
-  description String?     @db.Text
-  photoUrl    String?
-  severity    Int         @default(2) // D-10: 1=Low, 2=Medium, 3=High
-  status      IssueStatus @default(REPORTED)
-  lat         Float // D-16: Float (not Decimal, not PostGIS — Prisma has no PostGIS support #2789)
-  lng         Float
-  categoryId  String
-  reporterId  String
-  createdAt   DateTime    @default(now())
-  resolvedAt  DateTime?
-  slaDeadline DateTime?
+  id                 String      @id @default(cuid())
+  title              String
+  description        String?     @db.Text
+  photoUrl           String?
+  severity           Int         @default(2) // D-10: 1=Low, 2=Medium, 3=High
+  status             IssueStatus @default(REPORTED)
+  lat                Float // D-16: Float (not Decimal, not PostGIS — Prisma has no PostGIS support #2789)
+  lng                Float
+  categoryId         String
+  reporterId         String
+  createdAt          DateTime    @default(now())
+  resolvedAt         DateTime?
+  slaDeadline        DateTime?
+  // Phase 3 extensions
+  claimedById        String? // FK to User — who currently claims this issue
+  claimedAt          DateTime? // when the claim happened
+  resolutionPhotoUrl String? // URL of the resolution photo
 
-  category Category @relation(fields: [categoryId], references: [id])
-  reporter User     @relation("ReportedBy", fields: [reporterId], references: [id])
+  category      Category        @relation(fields: [categoryId], references: [id])
+  reporter      User            @relation("ReportedBy", fields: [reporterId], references: [id])
+  claimedBy     User?           @relation("ClaimedBy", fields: [claimedById], references: [id])
+  upvotes       Upvote[]
+  statusHistory StatusHistory[]
 
   @@index([categoryId])
   @@index([status])
   @@index([createdAt])
+}
+
+model Upvote {
+  id        String   @id @default(cuid())
+  userId    String
+  issueId   String
+  lat       Float // user's position at time of upvote (for audit)
+  lng       Float
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  issue Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, issueId]) // prevents duplicate upvotes at DB level
+  @@index([issueId]) // fast count per issue
+}
+
+model StatusHistory {
+  id          String      @id @default(cuid())
+  issueId     String
+  fromStatus  IssueStatus
+  toStatus    IssueStatus
+  changedById String
+  changedAt   DateTime    @default(now())
+  metadata    Json? // { trigger: "community_verification", upvoteCount: 3, aiResult: {...}, reopenReason: "..." }
+
+  issue   Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  changer User  @relation(fields: [changedById], references: [id])
+
+  @@index([issueId, changedAt])
 }

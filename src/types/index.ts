@@ -22,6 +22,10 @@ export interface Issue {
   createdAt: Date;
   resolvedAt?: Date | null;
   slaDeadline?: Date | null;
+  // Phase 3
+  claimedById?: string | null;
+  claimedAt?: Date | null;
+  resolutionPhotoUrl?: string | null;
 }
 
 export interface IssueWithCategory extends Issue {
@@ -55,4 +59,40 @@ export interface CreateIssueInput {
 /** Extends IssueWithCategory with Haversine distance from a query point */
 export interface NearbyIssue extends IssueWithCategory {
   distance: number; // meters from query point
+}
+
+// ─── Phase 3 types ────────────────────────────────────────────────────────────
+
+/** Issue with upvote count — returned by listIssues() */
+export interface IssueWithUpvotes extends IssueWithCategory {
+  _count: { upvotes: number };
+  claimedBy?: { name: string | null } | null;
+  hasUpvoted?: boolean; // client-computed based on session userId
+}
+
+/** Upvote record with user name (for display in info window) */
+export interface UpvoteWithUser {
+  id: string;
+  userId: string;
+  issueId: string;
+  user: { name: string | null };
+  createdAt: Date;
+}
+
+/** Status history entry with changer info */
+export interface StatusHistoryEntry {
+  id: string;
+  issueId: string;
+  fromStatus: IssueStatus;
+  toStatus: IssueStatus;
+  changedById: string;
+  changedAt: Date;
+  metadata: Record<string, unknown> | null;
+  changer?: { name: string | null };
+}
+
+/** Guard error shape returned by all Phase 3 Server Actions */
+export interface GuardError {
+  code: string;
+  message: string;
 }

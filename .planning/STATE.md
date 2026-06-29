@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-06-29T14:24:17.634Z"
+last_updated: "2026-06-29T14:27:21.903Z"
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 15
   completed_plans: 10
-  percent: 33
+  percent: 67
 ---
 
 # State: Amend
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-25)
 
 **Core value:** The living city heatmap — every report heats the map, every resolution cools it.
-**Current focus:** Phase 02 — ai-issue-reporting
+**Current focus:** Phase 03 — verification-status-lifecycle
 
 ## Current Phase
 
 **Phase:** 1 — Foundation + Map Core
-**Status:** Executing Phase 02
+**Status:** Executing Phase 03
 **Goal:** Set up auth, database schema, and render the living heatmap.
 **Resume file:** .planning/phases/03-verification-status-lifecycle/03-01-PLAN.md
 

@@ -1,14 +1,15 @@
 import { prisma } from "@/lib/db";
-import type { IssueWithCategory, NearbyIssue, CreateIssueInput } from "@/types";
+import type { IssueWithCategory, IssueWithUpvotes, NearbyIssue, CreateIssueInput } from "@/types";
 import { haversineDistance } from "@/lib/geo";
 
 /**
  * List issues with optional category filter.
  * D-17: all deselected = show all categories (no filter)
+ * Phase 3: includes upvote count and claimedBy info.
  */
 export async function listIssues(
   categories?: string[]
-): Promise<IssueWithCategory[]> {
+): Promise<IssueWithUpvotes[]> {
   const whereFilter =
     categories && categories.length > 0
       ? { category: { slug: { in: categories } } }
@@ -16,9 +17,13 @@ export async function listIssues(
 
   return prisma.issue.findMany({
     where: whereFilter,
-    include: { category: true },
+    include: {
+      category: true,
+      _count: { select: { upvotes: true } },
+      claimedBy: { select: { name: true } },
+    },
     orderBy: { createdAt: "desc" },
-  }) as Promise<IssueWithCategory[]>;
+  }) as unknown as Promise<IssueWithUpvotes[]>;
 }
 
 const SEVERITY_MAP: Record<string, number> = {
