@@ -145,10 +145,10 @@ Plans:
 **Plans:** 4 plans
 Plans:
 
-- [ ] 04-01-PLAN.md — Schema: XPHistory, Badge, UserBadge models + User.xp + Issue.zone + SLA_CONFIG + badge constants + db push (SLA-01, GAME-02, GAME-03)
-- [ ] 04-02-PLAN.md — Services: gamification.service (XP/badges/leaderboard) + SLA extensions to issue, heatmap, verification, status services (SLA-01, SLA-02, SLA-03, GAME-01, GAME-02)
-- [ ] 04-03-PLAN.md — API + Actions: /api/leaderboard, /api/user/me, Server Action XP/SLA wiring + revalidation (GAME-01, GAME-04, GAME-05, SLA-03)
-- [ ] 04-04-PLAN.md — UI: UserMenu XP/badges, InfoWindow overdue badge, Leaderboard page with period/zone filters (SLA-02, GAME-04, GAME-05)
+- [x] 04-01-PLAN.md — Schema: XPHistory, Badge, UserBadge models + User.xp + Issue.zone + SLA_CONFIG + badge constants + db push (SLA-01, GAME-02, GAME-03)
+- [x] 04-02-PLAN.md — Services: gamification.service (XP/badges/leaderboard) + SLA extensions to issue, heatmap, verification, status services (SLA-01, SLA-02, SLA-03, GAME-01, GAME-02)
+- [x] 04-03-PLAN.md — API + Actions: /api/leaderboard, /api/user/me, Server Action XP/SLA wiring + revalidation (GAME-01, GAME-04, GAME-05, SLA-03)
+- [x] 04-04-PLAN.md — UI: UserMenu XP/badges, InfoWindow overdue badge, Leaderboard page with period/zone filters (SLA-02, GAME-04, GAME-05)
 
 ---
 
