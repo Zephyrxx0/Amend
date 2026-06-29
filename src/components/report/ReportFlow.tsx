@@ -114,7 +114,6 @@ export function ReportFlow({
     photoUrl: null,
     lat,
     lng,
-    reporterId: user?.id ?? "",
     severity: (aiResult?.severity as CreateIssueInput["severity"]) ?? "Medium",
   };
 
@@ -163,7 +162,6 @@ export function ReportFlow({
                 lng={lng}
                 categoryName={aiResult?.category ?? ""}
                 formData={formData}
-                reporterId={user?.id ?? ""}
                 onBack={prevStep}
                 onSubmitted={(issue) => {
                   onOpenChange(false);

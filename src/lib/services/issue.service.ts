@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import type { IssueWithCategory, IssueWithUpvotes, NearbyIssue, CreateIssueInput } from "@/types";
+import type { IssueWithCategory, IssueWithUpvotes, NearbyIssue, CreateIssueInput, CreateIssueServiceInput } from "@/types";
 import { haversineDistance } from "@/lib/geo";
 import { computeSlaDeadline } from "@/lib/constants";
 import { awardXPInTx, checkAndAwardBadgesInTx } from "@/lib/services/gamification.service";
@@ -40,7 +40,7 @@ const SEVERITY_MAP: Record<string, number> = {
  * Sets status to REPORTED (all new issues start here).
  */
 export async function createIssue(
-  input: CreateIssueInput
+  input: CreateIssueServiceInput
 ): Promise<IssueWithCategory> {
   "use server";
 

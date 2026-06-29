@@ -13,7 +13,6 @@ interface ConfirmStepProps {
   lng: number;
   categoryName: string;
   formData: CreateIssueInput;
-  reporterId: string;
   onBack: () => void;
   onSubmitted: (issue: IssueWithCategory) => void;
   onNearbyIssues: (issues: NearbyIssue[]) => void;
@@ -24,7 +23,6 @@ export function ConfirmStep({
   lng,
   categoryName,
   formData,
-  reporterId,
   onBack,
   onSubmitted,
   onNearbyIssues,
@@ -51,7 +49,7 @@ export function ConfirmStep({
     setSubmitting(true);
     setSubmitError(null);
 
-    const result = await createIssue({ ...formData, reporterId, lat, lng });
+    const result = await createIssue({ ...formData, lat, lng });
 
     if (result.success && result.issue) {
       onSubmitted(result.issue);

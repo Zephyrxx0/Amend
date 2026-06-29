@@ -12,6 +12,10 @@ async function getSessionUser() {
 
   try {
     const decoded = await getAdminAuth().verifySessionCookie(sessionCookie, true);
+    // D-10: Validate Firebase project ID to prevent cross-project token reuse
+    if (decoded.aud !== process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
+      return null;
+    }
     const user = await prisma.user.findUnique({
       where: { id: decoded.uid },
       select: { id: true, email: true, name: true, image: true, role: true },

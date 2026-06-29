@@ -54,8 +54,12 @@ export interface CreateIssueInput {
   photoUrl: string | null;
   lat: number;
   lng: number;
-  reporterId: string;
   severity: SeverityLevel; // D-10: "Low" | "Medium" | "High"
+}
+
+/** Internal: includes reporterId derived from session (NOT exposed to client) */
+export interface CreateIssueServiceInput extends CreateIssueInput {
+  reporterId: string;
 }
 
 /** Extends IssueWithCategory with Haversine distance from a query point */

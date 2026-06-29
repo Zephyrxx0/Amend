@@ -36,8 +36,8 @@ export async function POST(request: Request) {
     response.cookies.set("__session", sessionCookie, {
       maxAge: expiresIn / 1000,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      secure: true,
+      sameSite: "strict",
       path: "/",
     });
     return response;
