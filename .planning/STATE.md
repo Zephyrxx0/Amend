@@ -19,25 +19,25 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-25)
 
 **Core value:** The living city heatmap — every report heats the map, every resolution cools it.
-**Current focus:** Phase 05 — dashboards-ai-features
+**Current focus:** Phase 06 — polish-deploy
 
 ## Current Phase
 
-**Phase:** 5 — Dashboards + AI Features
-**Status:** Executing Phase 05
-**Goal:** Role-specific dashboards, AI complaint letters, AI insights, email notifications.
-**Resume file:** .planning/phases/05-dashboards-ai-features/05-CONTEXT.md
+**Phase:** 6 — Polish + Deploy
+**Status:** Context Captured
+**Goal:** Production deploy, seed data for all roles, demo flow rehearsed, error/loading states polished.
+**Resume file:** .planning/phases/06-polish-deploy/06-CONTEXT.md
 
 ## Progress
 
 | Phase | Status | Started | Completed |
 |-------|--------|---------|-----------|
 | 1. Foundation + Map Core | Context Captured | 2026-06-27 | — |
-| 2. AI + Issue Reporting | Not Started | — | — |
-| 3. Verification + Status Lifecycle | Not Started | — | — |
-| 4. SLA + Gamification | Not Started | — | — |
-| 5. Dashboards + AI Features | Not Started | — | — |
-| 6. Polish + Deploy | Not Started | — | — |
+| 2. AI + Issue Reporting | Context Captured | 2026-06-29 | — |
+| 3. Verification + Status Lifecycle | Context Captured | 2026-06-29 | — |
+| 4. SLA + Gamification | Context Captured | 2026-06-29 | — |
+| 5. Dashboards + AI Features | Context Captured | 2026-06-29 | — |
+| 6. Polish + Deploy | Context Captured | 2026-06-29 | — |
 
 ## Decisions Log
 
@@ -71,5 +71,14 @@ None.
 - Branch: `phase-1-foundation-map-core`
 - Next: `/gsd-plan-phase 1`
 
+### 2026-06-29 — Phase 6 context captured
+
+- Ran `/gsd-discuss-phase 6`
+- 4 gray areas covered: Seed demo completeness, Error & loading polish, Demo flow design, Vercel deployment config
+- 23 implementation decisions captured in 06-CONTEXT.md
+- Branch: `phase-6-polish-deploy`
+- Next: `/gsd-plan-phase 6`
+
 ---
-*Last updated: 2026-06-27 after phase 1 context capture*
+
+*Last updated: 2026-06-29 after phase 6 context capture*
