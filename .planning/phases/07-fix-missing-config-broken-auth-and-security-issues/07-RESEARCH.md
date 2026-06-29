@@ -776,22 +776,16 @@ console.error(
 |---|-------|---------|---------------|
 | — | *(No unverified claims)* | — | — |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Can `sameSite: "strict"` coexist with Firebase Google sign-in redirect flow?**
-   - What we know: Firebase client SDK handles OAuth via popup (not full-page redirect in most cases). The session cookie is set by a same-site POST to `/api/auth/session` after the client receives the ID token.
-   - What's unclear: Whether the browser treats the post-OAuth navigation as cross-site when the popup closes and the parent page processes the token.
-   - Recommendation: Implement D-11 (`sameSite: "strict"`) as locked, then test the full sign-in flow. If broken, revert to `"lax"` and document as a known limitation for future phases.
+   - RESOLVED: Deploy `sameSite: "strict"` as locked per D-11. Firebase OAuth uses a popup (not full-page redirect), and the subsequent POST to `/api/auth/session` is same-site (app → app), so `strict` is safe. If sign-in breaks during manual verification, revert to `"lax"` and document the limitation.
 
 2. **Does the current CSP block deck.gl WebGL rendering?**
-   - What we know: deck.gl uses WebGL which may require `'unsafe-eval'` for shader compilation. The proposed CSP includes `script-src 'unsafe-eval'` which covers this. Google Maps API requires `maps.googleapis.com` in script-src.
-   - What's unclear: Whether deck.gl loads additional resources (workers, WASM) that need CSP directives beyond what's listed.
-   - Recommendation: Apply CSP, test heatmap rendering on the home page. Check browser console for CSP violation reports. Add any blocked origins to the policy.
+   - RESOLVED: The proposed CSP includes `script-src 'unsafe-eval'` for WebGL shader compilation and `maps.googleapis.com`/`*.googleapis.com` for tile loading. Deck.gl renders to canvas (not blocked by CSP). Apply CSP as designed. If browser console shows CSP violation reports during manual verification, add the blocked origins.
 
 3. **Is a logging abstraction warranted for 26 console.error sites?**
-   - What we know: D-20 requires sanitizing all console.error calls. A helper function (`logError(context, error)`) would centralize the production check and be more maintainable.
-   - What's unclear: Whether this abstraction is in the agent's discretion (as part of "how to structure" decisions) or if the simple inline approach suffices.
-   - Recommendation: Create `src/lib/logger.ts` with a `logError(context: string, error: unknown)` function that checks `NODE_ENV`. This is a small abstraction that simplifies D-20 implementation and future log management.
+   - RESOLVED: Create `src/lib/logger.ts` with a centralized `logError(context: string, error: unknown)` function. This is cleaner architecture — one abstraction is cheaper than 26 inline conditionals repeated across the codebase.
 
 ## Metadata
 

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
-import { adminAuth } from "@/lib/firebase-admin";
+import { getAdminAuth } from "@/lib/firebase-admin";
 import { prisma } from "@/lib/db";
 import type { Role } from "@prisma/client";
 
@@ -11,7 +11,7 @@ async function getSessionUser() {
   if (!sessionCookie) return null;
 
   try {
-    const decoded = await adminAuth.verifySessionCookie(sessionCookie, true);
+    const decoded = await getAdminAuth().verifySessionCookie(sessionCookie, true);
     const user = await prisma.user.findUnique({
       where: { id: decoded.uid },
       select: { id: true, email: true, name: true, image: true, role: true },

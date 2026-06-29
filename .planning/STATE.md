@@ -5,7 +5,7 @@ milestone_name: milestone
 status: executing
 last_updated: "2026-06-29T17:24:18.777Z"
 progress:
-  total_phases: 6
+  total_phases: 7
   completed_phases: 4
   total_plans: 24
   completed_plans: 19
@@ -38,6 +38,7 @@ See: .planning/PROJECT.md (updated 2026-06-25)
 | 4. SLA + Gamification | Context Captured | 2026-06-29 | — |
 | 5. Dashboards + AI Features | Context Captured | 2026-06-29 | — |
 | 6. Polish + Deploy | Context Captured | 2026-06-29 | — |
+| 7. Fix missing config, broken auth, and security issues | Not started | — | — |
 
 ## Decisions Log
 
@@ -81,4 +82,10 @@ None.
 
 ---
 
-*Last updated: 2026-06-29 after phase 6 context capture*
+### 2026-06-30 — Phase 7 added
+
+- Phase 7 added: Fix missing config, broken auth, and security issues
+
+---
+
+*Last updated: 2026-06-30 after phase 7 addition*
