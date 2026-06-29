@@ -20,10 +20,11 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
  */
 export async function computeWeightedPoints(): Promise<WeightedPoint[]> {
   const issues = await prisma.issue.findMany({
-    select: { id: true, lat: true, lng: true, status: true, createdAt: true },
+    select: { id: true, lat: true, lng: true, status: true, createdAt: true, slaDeadline: true },
   });
 
   const now = Date.now();
+  const nowDate = new Date();
 
   return issues.map((issue) => {
     const ageDays = (now - issue.createdAt.getTime()) / MS_PER_DAY;
@@ -32,8 +33,15 @@ export async function computeWeightedPoints(): Promise<WeightedPoint[]> {
     const resolvedCooling = issue.status === IssueStatus.RESOLVED ? 2.0 : 0;
     const overdueIntensify =
       issue.status === IssueStatus.REPORTED && ageDays > 7 ? 1.0 : 0;
+    // D-04: SLA breach adds urgency to heatmap
+    const overdueWeight =
+      issue.slaDeadline != null &&
+      nowDate > issue.slaDeadline &&
+      issue.status !== IssueStatus.RESOLVED
+        ? 1.0
+        : 0;
 
-    const raw = 1.0 + ageFactor + overdueIntensify - resolvedCooling;
+    const raw = 1.0 + ageFactor + overdueIntensify + overdueWeight - resolvedCooling;
     const weight = Math.max(0.1, Math.min(5.0, raw));
 
     // deck.gl HeatmapLayer getPosition expects [lng, lat] (GeoJSON convention)

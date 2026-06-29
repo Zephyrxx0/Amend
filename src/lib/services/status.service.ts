@@ -1,6 +1,8 @@
 import { IssueStatus, Prisma, type Role } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { comparePhotos } from "@/lib/services/ai.service";
+import { awardXPInTx, checkAndAwardBadgesInTx } from "@/lib/services/gamification.service";
+import { computeSlaDeadline } from "@/lib/constants";
 import type { GuardError, StatusHistoryEntry } from "@/types";
 
 // ─── State machine (ADR-0001, ADR-0002) ──────────────────────────────────────
@@ -174,6 +176,9 @@ export async function resolveIssue(
         resolutionPhotoUrl,
         aiResult,
       });
+      // GAME-01: award +30 XP to resolver
+      await awardXPInTx(tx, userId, 30, "RESOLVE", issueId);
+      await checkAndAwardBadgesInTx(tx, userId);
     });
     return { success: true };
   } catch (err) {
@@ -233,6 +238,13 @@ export async function reopenIssue(
 
   try {
     await prisma.$transaction(async (tx) => {
+      // D-03: reset SLA deadline on reopen
+      const issueForSla = await tx.issue.findUnique({
+        where: { id: issueId },
+        select: { severity: true },
+      });
+      const newSlaDeadline = computeSlaDeadline(issueForSla?.severity ?? 2);
+
       await tx.issue.update({
         where: { id: issueId },
         data: {
@@ -241,6 +253,7 @@ export async function reopenIssue(
           claimedAt: null,
           resolvedAt: null,
           resolutionPhotoUrl: null,
+          slaDeadline: newSlaDeadline,
         },
       });
       await recordStatusHistory(tx, issueId, "RESOLVED", "VERIFIED", userId, {
@@ -280,6 +293,15 @@ export async function adminVerify(
       await recordStatusHistory(tx, issueId, "REPORTED", "VERIFIED", userId, {
         trigger: "admin_verification",
       });
+      // GAME-01: award +20 XP VERIFIED_BONUS to the reporter
+      const issueReporter = await tx.issue.findUnique({
+        where: { id: issueId },
+        select: { reporterId: true },
+      });
+      if (issueReporter?.reporterId) {
+        await awardXPInTx(tx, issueReporter.reporterId, 20, "VERIFIED_BONUS", issueId);
+        await checkAndAwardBadgesInTx(tx, issueReporter.reporterId);
+      }
     });
     return { success: true };
   } catch (err) {

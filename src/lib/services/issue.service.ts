@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/db";
 import type { IssueWithCategory, IssueWithUpvotes, NearbyIssue, CreateIssueInput } from "@/types";
 import { haversineDistance } from "@/lib/geo";
+import { computeSlaDeadline } from "@/lib/constants";
+import { awardXPInTx, checkAndAwardBadgesInTx } from "@/lib/services/gamification.service";
 
 /**
  * List issues with optional category filter.
@@ -52,19 +54,28 @@ export async function createIssue(
 
   const severityNum = SEVERITY_MAP[input.severity] ?? 2;
 
-  const issue = await prisma.issue.create({
-    data: {
-      title: input.title,
-      description: input.description,
-      categoryId: category.id,
-      photoUrl: input.photoUrl,
-      lat: input.lat,
-      lng: input.lng,
-      reporterId: input.reporterId,
-      severity: severityNum,
-      status: "REPORTED",
-    },
-    include: { category: true },
+  const issue = await prisma.$transaction(async (tx) => {
+    const created = await tx.issue.create({
+      data: {
+        title: input.title,
+        description: input.description,
+        categoryId: category.id,
+        photoUrl: input.photoUrl,
+        lat: input.lat,
+        lng: input.lng,
+        reporterId: input.reporterId,
+        severity: severityNum,
+        status: "REPORTED",
+        slaDeadline: computeSlaDeadline(severityNum), // SLA-01: set deadline at creation
+      },
+      include: { category: true },
+    });
+
+    // GAME-01: award +10 XP to reporter
+    await awardXPInTx(tx, input.reporterId, 10, "REPORT", created.id);
+    await checkAndAwardBadgesInTx(tx, input.reporterId);
+
+    return created;
   });
 
   return issue as IssueWithCategory;

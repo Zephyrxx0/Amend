@@ -1,6 +1,7 @@
 import { IssueStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { haversineDistance } from "@/lib/geo";
+import { awardXPInTx, checkAndAwardBadgesInTx } from "@/lib/services/gamification.service";
 
 const VERIFICATION_RADIUS = 500; // meters
 const REQUIRED_UPVOTES = 3;
@@ -57,6 +58,10 @@ export async function upvoteIssue(
       // Count unique upvotes for this issue
       upvoteCount = await tx.upvote.count({ where: { issueId } });
 
+      // GAME-01: award +5 XP to upvoter
+      await awardXPInTx(tx, userId, 5, "UPVOTE", issueId);
+      await checkAndAwardBadgesInTx(tx, userId);
+
       // Auto-transition on 3rd upvote (VERF-04) — only if still REPORTED
       if (upvoteCount >= REQUIRED_UPVOTES && issue.status === IssueStatus.REPORTED) {
         await tx.issue.update({
@@ -73,6 +78,16 @@ export async function upvoteIssue(
             metadata: { trigger: "community_verification", upvoteCount },
           },
         });
+
+        // GAME-01: +20 XP VERIFIED_BONUS to the reporter
+        const issueWithReporter = await tx.issue.findUnique({
+          where: { id: issueId },
+          select: { reporterId: true },
+        });
+        if (issueWithReporter?.reporterId) {
+          await awardXPInTx(tx, issueWithReporter.reporterId, 20, "VERIFIED_BONUS", issueId);
+          await checkAndAwardBadgesInTx(tx, issueWithReporter.reporterId);
+        }
 
         newStatus = IssueStatus.VERIFIED;
       }
