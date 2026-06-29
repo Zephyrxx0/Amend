@@ -9,6 +9,7 @@ import { FilterChips } from "@/components/FilterChips";
 import { UserMenu } from "@/components/UserMenu";
 import { ReportFab } from "@/components/report/ReportFab";
 import { ReportFlow } from "@/components/report/ReportFlow";
+import { ResolveSheet } from "./ResolveSheet";
 import { useHeatmapData } from "@/hooks/useHeatmapData";
 import { useWebGL2Detection } from "./useWebGL2Detection";
 import { buildHeatmapLayer, buildScatterplotFallback } from "./layers";
@@ -24,6 +25,10 @@ function MapInner() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [mapCenter, setMapCenter] = useState(MUMBAI_CENTER);
   const [nearbyIssueIds, setNearbyIssueIds] = useState<string[]>([]);
+  // Resolve sheet state
+  const [resolveSheetOpen, setResolveSheetOpen] = useState(false);
+  const [resolveIssueId, setResolveIssueId] = useState<string | null>(null);
+  const [resolveOriginalPhotoUrl, setResolveOriginalPhotoUrl] = useState<string | null>(null);
 
   const layers = useMemo(
     () => (webgl2Ok ? [buildHeatmapLayer(points)] : [buildScatterplotFallback(points)]),
@@ -41,14 +46,21 @@ function MapInner() {
   }, [map]);
 
   function handleIssueSubmitted(issue: IssueWithCategory) {
-    // Auto-pan to new pin (D-05)
     map?.panTo({ lat: issue.lat, lng: issue.lng });
-
-    // Mutate SWR cache so new pin appears immediately
     mutate((key: unknown) => typeof key === "string" && key.startsWith("/api/issues"));
-
-    // Clear nearby pulse rings after animation
     setTimeout(() => setNearbyIssueIds([]), 2500);
+  }
+
+  function handleResolveOpen(issueId: string, originalPhotoUrl: string | null) {
+    setResolveIssueId(issueId);
+    setResolveOriginalPhotoUrl(originalPhotoUrl);
+    setResolveSheetOpen(true);
+  }
+
+  function handleResolved() {
+    setResolveSheetOpen(false);
+    setTimeout(() => setResolveIssueId(null), 300);
+    mutate((key: unknown) => typeof key === "string" && key.startsWith("/api/issues"));
   }
 
   return (
@@ -64,11 +76,13 @@ function MapInner() {
       >
         <DeckGlOverlay layers={layers} />
         <Suspense fallback={null}>
-          <IssuePins pulsingPinIds={nearbyIssueIds} />
+          <IssuePins
+            pulsingPinIds={nearbyIssueIds}
+            onResolveOpen={handleResolveOpen}
+          />
         </Suspense>
       </Map>
 
-      {/* Chrome — z-index stack: chips z-10, FAB z-20, sheet z-30 */}
       <Suspense
         fallback={<div className="absolute top-4 left-4 right-16 h-12 rounded-lg bg-white/80 backdrop-blur" />}
       >
@@ -77,10 +91,7 @@ function MapInner() {
 
       <UserMenu />
 
-      <ReportFab
-        onClick={() => setSheetOpen(true)}
-        visible={!sheetOpen}
-      />
+      <ReportFab onClick={() => setSheetOpen(true)} visible={!sheetOpen} />
 
       <ReportFlow
         open={sheetOpen}
@@ -91,14 +102,23 @@ function MapInner() {
           setNearbyIssueIds(issues.map((i) => i.id))
         }
       />
+
+      {resolveIssueId && (
+        <ResolveSheet
+          open={resolveSheetOpen}
+          onOpenChange={(open) => {
+            setResolveSheetOpen(open);
+            if (!open) setTimeout(() => setResolveIssueId(null), 300);
+          }}
+          issueId={resolveIssueId}
+          originalPhotoUrl={resolveOriginalPhotoUrl}
+          onResolved={handleResolved}
+        />
+      )}
     </div>
   );
 }
 
-/**
- * Full-screen Google Map with deck.gl heatmap + issue pins + report flow chrome.
- * SSR DISABLED — import via next/dynamic with ssr: false.
- */
 export function MapContainer() {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!;
 
