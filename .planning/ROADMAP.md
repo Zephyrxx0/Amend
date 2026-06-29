@@ -207,6 +207,14 @@ Plans:
 
 **Research flag:** None — polish and deployment
 
+**Plans:** 4 plans
+Plans:
+
+- [ ] 06-01-PLAN.md — Build readiness: fix RESEND_API_KEY in env.ts, pnpm approve-builds, clean build verification (INFR-01)
+- [ ] 06-02-PLAN.md — UI polish: loading.tsx, error.tsx, empty states, auth error guards for all data routes (INFR-01)
+- [ ] 06-03-PLAN.md — Seed script extension: upvotes, status history, claims, XP, badges, resolution photos (INFR-01)
+- [ ] 06-04-PLAN.md — Demo script + deployment: DEMO-SCRIPT.md, final build verification, deployment preparation (INFR-01)
+
 ---
 
 ## Coverage Verification
