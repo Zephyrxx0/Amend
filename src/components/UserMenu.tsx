@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useSession, signIn, signOut } from "next-auth/react";
 import useSWR from "swr";
 import Link from "next/link";
-import { Trophy } from "lucide-react";
+import { Trophy, Wrench, LayoutDashboard } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -121,6 +121,19 @@ export function UserMenu() {
               <Trophy size={16} className="mr-2" />
               View Leaderboard
             </DropdownMenuItem>
+            {/* D-03: Role-aware dashboard links */}
+            {(user.role === "REPAIRER" || user.role === "ADMIN") && (
+              <DropdownMenuItem onClick={() => { window.location.href = "/repairer"; }}>
+                <Wrench size={16} className="mr-2" />
+                Repair Queue
+              </DropdownMenuItem>
+            )}
+            {user.role === "ADMIN" && (
+              <DropdownMenuItem onClick={() => { window.location.href = "/admin"; }}>
+                <LayoutDashboard size={16} className="mr-2" />
+                Admin Dashboard
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             {/* UI-SPEC copy: "Sign out" — triggers confirmation dialog */}
             <DropdownMenuItem onClick={() => setSignOutDialogOpen(true)}>

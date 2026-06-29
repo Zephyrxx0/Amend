@@ -1,0 +1,135 @@
+"use client";
+
+import Link from "next/link";
+import { formatDistanceToNow } from "date-fns";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { STATUS_PIN_COLORS } from "@/lib/constants";
+import type { RepairerQueueItem } from "@/types";
+
+const STATUS_LABELS: Record<string, string> = {
+  REPORTED: "Reported",
+  VERIFIED: "Verified",
+  IN_PROGRESS: "In Progress",
+  RESOLVED: "Resolved",
+};
+
+function SkeletonRow() {
+  return (
+    <TableRow>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <TableCell key={i}><Skeleton className="h-4 w-full" /></TableCell>
+      ))}
+    </TableRow>
+  );
+}
+
+interface RepairerQueueTableProps {
+  data: RepairerQueueItem[] | undefined;
+  isLoading: boolean;
+  error: Error | undefined;
+  onRetry?: () => void;
+}
+
+export function RepairerQueueTable({ data, isLoading, error, onRetry }: RepairerQueueTableProps) {
+  if (error) {
+    return (
+      <div className="py-12 text-center">
+        <p className="text-sm text-stone-500">Couldn&apos;t load the dashboard.</p>
+        {onRetry && (
+          <button onClick={onRetry} className="text-sm text-amber-600 underline mt-2">
+            Refresh the page
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Issue</TableHead>
+          <TableHead className="w-[100px]">Category</TableHead>
+          <TableHead className="w-[80px]">Zone</TableHead>
+          <TableHead className="w-[90px]">Status</TableHead>
+          <TableHead className="w-[100px]">SLA</TableHead>
+          <TableHead className="w-[120px]">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {isLoading ? (
+          Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)
+        ) : !data || data.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={6} className="text-center py-12">
+              <p className="text-sm font-semibold text-stone-700">No issues to repair</p>
+              <p className="text-xs text-stone-500 mt-1">
+                All reported issues have been claimed or resolved.
+              </p>
+            </TableCell>
+          </TableRow>
+        ) : (
+          data.map((issue) => {
+            const pinColor = STATUS_PIN_COLORS[issue.status as keyof typeof STATUS_PIN_COLORS] ?? "#78716C";
+            const mapUrl = `/?lat=${issue.lat}&lng=${issue.lng}`;
+
+            return (
+              <TableRow key={issue.id}>
+                <TableCell>
+                  <p className="text-sm text-stone-900 line-clamp-1">{issue.title}</p>
+                  <p className="text-xs text-stone-500 mt-0.5">
+                    {formatDistanceToNow(new Date(issue.createdAt), { addSuffix: true })}
+                  </p>
+                </TableCell>
+                <TableCell>
+                  <span className="text-xs text-stone-600">{issue.category.name}</span>
+                </TableCell>
+                <TableCell>
+                  <span className="text-xs text-stone-500">{issue.zone ?? "—"}</span>
+                </TableCell>
+                <TableCell>
+                  <Badge
+                    className="text-xs"
+                    style={{ backgroundColor: pinColor, color: "#fff", borderColor: "transparent" }}
+                  >
+                    {STATUS_LABELS[issue.status] ?? issue.status}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  {issue.slaStatus === "overdue" ? (
+                    <span className="text-xs font-medium text-red-600">
+                      {issue.slaHoursRemaining !== null
+                        ? `${Math.abs(Math.round(issue.slaHoursRemaining / 24))}d overdue`
+                        : "Overdue"}
+                    </span>
+                  ) : issue.slaHoursRemaining !== null ? (
+                    <span className="text-xs text-stone-500">
+                      {Math.round(issue.slaHoursRemaining / 24)}d left
+                    </span>
+                  ) : (
+                    <span className="text-xs text-stone-400">—</span>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <Button variant="outline" size="sm">
+                    <a href={mapUrl}>View on map</a>
+                  </Button>
+                </TableCell>
+              </TableRow>
+            );
+          })
+        )}
+      </TableBody>
+    </Table>
+  );
+}
