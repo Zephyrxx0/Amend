@@ -36,6 +36,27 @@ export async function uploadPhoto(
 }
 
 /**
+ * Upload a resolution photo (base64 JPEG) to Supabase Storage.
+ * Uses same bucket as report photos but under "resolutions/" path.
+ * Returns the public URL.
+ */
+export async function uploadResolutionPhoto(fileBase64: string): Promise<string> {
+  const path = `resolutions/${nanoid(12)}.jpg`;
+  const buffer = Buffer.from(fileBase64, "base64");
+
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .upload(path, buffer, { contentType: "image/jpeg", upsert: false });
+
+  if (error) {
+    throw new Error(`Resolution photo upload failed: ${error.message}`);
+  }
+
+  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+  return data.publicUrl;
+}
+
+/**
  * Generate a signed upload URL for direct client upload (alternative pattern).
  * Use when bypassing the Server Action base64 path for large files.
  */
