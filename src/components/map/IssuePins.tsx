@@ -5,6 +5,7 @@ import { AdvancedMarker, InfoWindow, useMap } from "@vis.gl/react-google-maps";
 import { useSession, signIn } from "next-auth/react";
 import { useIssues } from "@/hooks/useIssues";
 import { STATUS_PIN_COLORS } from "@/lib/constants";
+import { PulseRing } from "@/components/report/PulseRing";
 import type { IssueWithCategory } from "@/types";
 import type { IssueStatus } from "@prisma/client";
 import { formatDistanceToNow } from "date-fns";
@@ -26,7 +27,7 @@ function getPinColor(issue: IssueWithCategory): string {
  * Renders status-colored AdvancedMarker pins at zoom 13+ (D-15 progressive disclosure).
  * Requires Suspense boundary in parent (useIssues → useSearchParams).
  */
-export function IssuePins() {
+export function IssuePins({ pulsingPinIds = [] }: { pulsingPinIds?: string[] }) {
   const { data } = useIssues();
   const map = useMap();
   const { status } = useSession();
@@ -56,10 +57,13 @@ export function IssuePins() {
           position={{ lat: issue.lat, lng: issue.lng }}
           onClick={() => setSelectedIssue(issue)}
         >
-          <div
-            className="h-2.5 w-2.5 rounded-full border border-white shadow-md cursor-pointer"
-            style={{ backgroundColor: getPinColor(issue) }}
-          />
+          <div className="relative">
+            <div
+              className="h-2.5 w-2.5 rounded-full border border-white shadow-md cursor-pointer"
+              style={{ backgroundColor: getPinColor(issue) }}
+            />
+            <PulseRing active={pulsingPinIds.includes(issue.id)} />
+          </div>
         </AdvancedMarker>
       ))}
 
