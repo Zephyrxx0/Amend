@@ -964,27 +964,15 @@ export async function findNearbyIssues(
 | A6 | The `config.responseMimeType: "application/json"` with `responseJsonSchema` is available on Gemini 1.5 Flash (not just 2.5/3.0 models) | AI Pattern | Medium — verify during implementation; if not supported on 1.5 Flash, fall back to prompt-only JSON with manual parsing + Zod validation |
 | A7 | Next.js Server Actions can receive up to 4.5MB body (sufficient for <500KB compressed photos in base64) | Storage Upload | Low — Server Actions handle 4.5MB; compressed photos are ~300-500KB (~700KB base64) |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Gemini API key availability**
-   - What we know: Missing from `.env.local`. Required for AI-01, AI-02, AI-03.
-   - What's unclear: Does the user have a Gemini API key? If not, can the AI flow be mocked with fallback defaults for development?
-   - Recommendation: Add `GEMINI_API_KEY` to `.env.example` with setup instructions. During implementation, always code against the fallback path (D-08) so the app works without AI during development.
+1. **Gemini API key availability** — RESOLVED: Add `GEMINI_API_KEY` to `.env.example` with setup instructions. During implementation, always code against the fallback path (D-08) so the app works without AI during development; the `env.ts` validation added in Plan 01 will check for the key at startup.
 
-2. **Gemini 1.5 Flash model name**
-   - What we know: Context7 docs reference `gemini-3-flash-preview` and `gemini-2.5-flash` as example model names. The CONTEXT.md says "Gemini 1.5 Flash."
-   - What's unclear: Is `gemini-1.5-flash` the correct model ID string in the @google/genai SDK, or has it been superseded by `gemini-2.5-flash`?
-   - Recommendation: Test with `gemini-2.5-flash` first (newer, faster), fall back to `gemini-1.5-flash` if needed. Both support vision + structured output.
+2. **Gemini Flash model name** — RESOLVED: Use `gemini-2.5-flash` as primary model (newer, faster); fall back to `gemini-1.5-flash` via a comment in ai.service.ts if 2.5-flash does not support `responseJsonSchema` at runtime. Both models support vision + structured output.
 
-3. **Supabase Storage bucket setup**
-   - What we know: A bucket named `issue-photos` with public read access is needed. The bucket doesn't exist yet.
-   - What's unclear: Should bucket creation be a manual Supabase dashboard step or automated in a seed/setup script?
-   - Recommendation: Document bucket creation as a one-time manual step in setup instructions. For hackathon, dashboard setup is faster than scripting it.
+3. **Supabase Storage bucket setup** — RESOLVED: Document bucket creation as a one-time manual step in Plan 01 Task 3 checkpoint (Supabase Dashboard → Storage → New Bucket). For hackathon, dashboard setup is faster than scripting; the bucket name is fixed as `issue-photos` with public read access.
 
-4. **FAB interaction with bottom sheet**
-   - What we know: D-02 says FAB is "always visible for logged-in users." The agent's discretion includes whether it hides during sheet presentation.
-   - What's unclear: If the FAB stays visible above the sheet, it can be tapped again (opening a second sheet). If it hides, the user must dismiss the sheet to see it again.
-   - Recommendation: Hide the FAB when the sheet is open (scale-to-0 animation). This prevents double-sheet bugs and keeps the UI clean. The user dismisses the sheet via swipe-down or the close button.
+4. **FAB interaction with bottom sheet** — RESOLVED: Hide the FAB when the sheet is open (scale-to-0 animation, `visible && "scale-0 opacity-0"` in ReportFab.tsx). This prevents double-sheet bugs and keeps the UI clean. The user dismisses the sheet via swipe-down or the close button to see the FAB again.
 
 ## Sources
 
