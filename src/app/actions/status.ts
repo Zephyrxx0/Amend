@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { auth } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/services/auth.service";
 import {
   claimIssue,
   resolveIssue,
@@ -59,11 +59,11 @@ async function sendTransitionEmails(
 }
 
 export async function claimAction(issueId: string): Promise<ActionResult> {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const user = await getCurrentUser();
+  if (!user?.id) {
     return { success: false, error: { code: "UNAUTHENTICATED", message: "Sign in to claim." } };
   }
-  const result = await claimIssue(issueId, session.user.id, session.user.role);
+  const result = await claimIssue(issueId, user.id, user.role);
   if (result.success) { revalidatePath("/"); revalidatePath("/leaderboard"); void sendTransitionEmails(issueId, "VERIFIED", "IN_PROGRESS"); }
   return { success: result.success, error: result.error };
 }
@@ -72,44 +72,44 @@ export async function resolveAction(
   issueId: string,
   resolutionPhotoUrl: string
 ): Promise<ActionResult> {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const user = await getCurrentUser();
+  if (!user?.id) {
     return { success: false, error: { code: "UNAUTHENTICATED", message: "Sign in to resolve." } };
   }
   if (!resolutionPhotoUrl) {
     return { success: false, error: { code: "PHOTO_REQUIRED", message: "A resolution photo is required." } };
   }
-  const result = await resolveIssue(issueId, session.user.id, session.user.role, resolutionPhotoUrl);
+  const result = await resolveIssue(issueId, user.id, user.role, resolutionPhotoUrl);
   if (result.success) { revalidatePath("/"); revalidatePath("/leaderboard"); void sendTransitionEmails(issueId, "IN_PROGRESS", "RESOLVED"); }
   return { success: result.success, error: result.error };
 }
 
 export async function unclaimAction(issueId: string): Promise<ActionResult> {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const user = await getCurrentUser();
+  if (!user?.id) {
     return { success: false, error: { code: "UNAUTHENTICATED", message: "Sign in to unclaim." } };
   }
-  const result = await unclaimIssue(issueId, session.user.id, session.user.role);
+  const result = await unclaimIssue(issueId, user.id, user.role);
   if (result.success) { revalidatePath("/"); revalidatePath("/leaderboard"); void sendTransitionEmails(issueId, "IN_PROGRESS", "VERIFIED"); }
   return { success: result.success, error: result.error };
 }
 
 export async function reopenAction(issueId: string): Promise<ActionResult> {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const user = await getCurrentUser();
+  if (!user?.id) {
     return { success: false, error: { code: "UNAUTHENTICATED", message: "Sign in to reopen." } };
   }
-  const result = await reopenIssue(issueId, session.user.id, session.user.role);
+  const result = await reopenIssue(issueId, user.id, user.role);
   if (result.success) { revalidatePath("/"); revalidatePath("/leaderboard"); void sendTransitionEmails(issueId, "RESOLVED", "VERIFIED"); }
   return { success: result.success, error: result.error };
 }
 
 export async function adminVerifyAction(issueId: string): Promise<ActionResult> {
-  const session = await auth();
-  if (!session?.user?.id || session.user.role !== "ADMIN") {
+  const user = await getCurrentUser();
+  if (!user?.id || user.role !== "ADMIN") {
     return { success: false, error: { code: "UNAUTHENTICATED", message: "Only admins can verify." } };
   }
-  const result = await adminVerify(issueId, session.user.id);
+  const result = await adminVerify(issueId, user.id);
   if (result.success) { revalidatePath("/"); revalidatePath("/leaderboard"); void sendTransitionEmails(issueId, "REPORTED", "VERIFIED"); }
   return { success: result.success, error: result.error };
 }

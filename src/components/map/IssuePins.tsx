@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AdvancedMarker, InfoWindow, useMap } from "@vis.gl/react-google-maps";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/lib/auth-context";
 import { useIssues } from "@/hooks/useIssues";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { haversineDistance } from "@/lib/geo";
@@ -15,7 +15,7 @@ import type { IssueWithUpvotes } from "@/types";
 import type { IssueStatus } from "@prisma/client";
 import { formatDistanceToNow } from "date-fns";
 
-const ACCURACY_THRESHOLD = 500; // meters — show mini-map above this
+const ACCURACY_THRESHOLD = 500;
 
 function isOverdue(issue: IssueWithUpvotes): boolean {
   return (
@@ -30,10 +30,6 @@ function getPinColor(issue: IssueWithUpvotes): string {
   return STATUS_PIN_COLORS[issue.status as IssueStatus];
 }
 
-/**
- * Renders status-colored AdvancedMarker pins at zoom 13+ (D-15 progressive disclosure).
- * Phase 3: integrates InfoWindowActions, proximity/accuracy checks, PulseRing for nearby pins.
- */
 export function IssuePins({
   pulsingPinIds = [],
   onResolveOpen,
@@ -43,7 +39,7 @@ export function IssuePins({
 }) {
   const { data } = useIssues();
   const map = useMap();
-  const { data: session } = useSession();
+  const { user } = useAuth();
   const geo = useGeolocation();
   const [showPins, setShowPins] = useState(false);
   const [selectedIssue, setSelectedIssue] = useState<IssueWithUpvotes | null>(null);
@@ -52,7 +48,6 @@ export function IssuePins({
   const [correctedLat, setCorrectedLat] = useState<number | null>(null);
   const [correctedLng, setCorrectedLng] = useState<number | null>(null);
 
-  // D-15: progressive disclosure — show pins only at zoom 13+
   useEffect(() => {
     if (!map) return;
     const listener = map.addListener("zoom_changed", () => {
@@ -64,7 +59,6 @@ export function IssuePins({
     return () => google.maps.event.removeListener(listener);
   }, [map]);
 
-  // Compute proximity when issue is selected
   useEffect(() => {
     if (!selectedIssue) return;
 
@@ -81,7 +75,6 @@ export function IssuePins({
     }
   }, [selectedIssue, geo.lat, geo.lng, geo.accuracy, correctedLat, correctedLng]);
 
-  // Reset accuracy/proximity when info window closes
   function handleCloseInfoWindow() {
     setSelectedIssue(null);
     setUserProximity(null);
@@ -119,7 +112,6 @@ export function IssuePins({
           onCloseClick={handleCloseInfoWindow}
         >
           <div className={`w-52 text-stone-900 ${isOverdue(selectedIssue) ? "border-l-2 border-red-500 pl-2" : ""}`}>
-            {/* Status badge + category */}
             <div className="flex items-center gap-1.5 mb-1">
               <div
                 className="h-2 w-2 rounded-full flex-shrink-0"
@@ -128,7 +120,6 @@ export function IssuePins({
               <span className="text-xs text-stone-500">{selectedIssue.category.name}</span>
             </div>
 
-            {/* SLA countdown / overdue badge */}
             {selectedIssue.slaDeadline && selectedIssue.status !== "RESOLVED" && (
               <div className="mb-1">
                 <OverdueBadge slaDeadline={selectedIssue.slaDeadline} status={selectedIssue.status} />
@@ -145,7 +136,6 @@ export function IssuePins({
               />
             )}
 
-            {/* Metadata with upvote count */}
             <p className="text-xs text-stone-500 mb-2">
               Reported{" "}
               {formatDistanceToNow(new Date(selectedIssue.createdAt), { addSuffix: true })}
@@ -156,7 +146,6 @@ export function IssuePins({
               )}
             </p>
 
-            {/* Accuracy mini-map or action buttons */}
             {accuracyGood === false ? (
               <AccuracyMiniMap
                 userLat={geo.lat ?? MUMBAI_CENTER.lat}
@@ -173,7 +162,7 @@ export function IssuePins({
                   ...selectedIssue,
                   _userProximity: userProximity,
                 }}
-                session={session}
+                user={user}
                 userLat={userLat}
                 userLng={userLng}
                 onResolveOpen={() =>

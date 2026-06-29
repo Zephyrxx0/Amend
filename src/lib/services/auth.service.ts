@@ -1,9 +1,29 @@
+import "server-only";
+
+import { cookies } from "next/headers";
+import { adminAuth } from "@/lib/firebase-admin";
+import { prisma } from "@/lib/db";
 import type { Role } from "@prisma/client";
-import { auth } from "@/lib/auth";
+
+async function getSessionUser() {
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get("__session")?.value;
+  if (!sessionCookie) return null;
+
+  try {
+    const decoded = await adminAuth.verifySessionCookie(sessionCookie, true);
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.uid },
+      select: { id: true, email: true, name: true, image: true, role: true },
+    });
+    return user;
+  } catch {
+    return null;
+  }
+}
 
 export async function getCurrentUser() {
-  const session = await auth();
-  return session?.user ?? null;
+  return getSessionUser();
 }
 
 export async function requireRole(...roles: Role[]) {

@@ -1,0 +1,13 @@
+import "./src/lib/env";
+
+const nextConfig = {
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
+      { protocol: "https", hostname: "*.supabase.co" },
+      { protocol: "https", hostname: "ui-avatars.com" },
+    ],
+  },
+};
+
+export default nextConfig;

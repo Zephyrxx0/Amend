@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import useSWR from "swr";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/lib/auth-context";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
@@ -22,7 +22,7 @@ const fetcher = (url: string): Promise<LeaderboardEntry[]> =>
   });
 
 export default function LeaderboardPage() {
-  const { data: session } = useSession();
+  const { user } = useAuth();
   const [period, setPeriod] = useState<"weekly" | "all-time">("all-time");
   const [zone, setZone] = useState("All Zones");
 
@@ -40,7 +40,6 @@ export default function LeaderboardPage() {
         </p>
       </div>
 
-      {/* Filter bar */}
       <div className="max-w-2xl mx-auto px-6 pb-4">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <Tabs
@@ -69,13 +68,12 @@ export default function LeaderboardPage() {
         </div>
       </div>
 
-      {/* Table */}
       <div className="max-w-2xl mx-auto px-6">
         <LeaderboardTable
           data={data}
           isLoading={isLoading}
           error={error}
-          currentUserId={session?.user?.id}
+          currentUserId={user?.id}
           onRetry={() => mutate()}
         />
       </div>

@@ -1,25 +1,20 @@
 "use client";
 
-import { useSession, signIn } from "next-auth/react";
+import { useAuth } from "@/lib/auth-context";
 import { Plus } from "lucide-react";
 
 interface ReportFabProps {
   onClick: () => void;
-  visible: boolean; // false = hidden (sheet is open)
+  visible: boolean;
 }
 
-/** Fixed amber FAB — "Report issue" / "Sign in to report". Hides when sheet is open. */
 export function ReportFab({ onClick, visible }: ReportFabProps) {
-  const { data: session } = useSession();
+  const { user } = useAuth();
 
-  const label = session ? "Report issue" : "Sign in to report";
+  const label = user ? "Report issue" : "Sign in to report";
 
   function handleClick() {
-    if (!session) {
-      signIn("google");
-    } else {
-      onClick();
-    }
+    onClick();
   }
 
   return (

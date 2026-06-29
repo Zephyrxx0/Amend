@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/services/auth.service";
 import { getUserProfile, ensureBadgesSeeded } from "@/lib/services/gamification.service";
 
 let seeded = false;
@@ -11,12 +11,12 @@ export async function GET() {
       seeded = true;
     }
 
-    const session = await auth();
-    if (!session?.user?.id) {
+    const user = await getCurrentUser();
+    if (!user?.id) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
 
-    const profile = await getUserProfile(session.user.id);
+    const profile = await getUserProfile(user.id);
     if (!profile) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }

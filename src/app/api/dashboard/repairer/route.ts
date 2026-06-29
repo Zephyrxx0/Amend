@@ -1,11 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/services/auth.service";
 import { getRepairerQueue } from "@/lib/services/dashboard.service";
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await auth();
-    if (!session?.user?.id) {
+    const user = await getCurrentUser();
+    if (!user?.id) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
     const zone = request.nextUrl.searchParams.get("zone") ?? undefined;

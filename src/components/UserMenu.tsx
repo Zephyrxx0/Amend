@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useSession, signIn, signOut } from "next-auth/react";
+import { useAuth } from "@/lib/auth-context";
 import useSWR from "swr";
 import Link from "next/link";
-import { Trophy, Wrench, LayoutDashboard } from "lucide-react";
+import { Trophy, Wrench, LayoutDashboard, Mail, Lock, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -23,22 +23,49 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RoleChip } from "@/components/RoleChip";
 import { BadgeIcon } from "@/components/gamification/BadgeIcon";
+import { toast } from "sonner";
 
-// D-03: full user menu in top-right — avatar + role chip + sign out
-// D-02: inline button morph for unauthenticated state
 export function UserMenu() {
-  const { data: session, status } = useSession();
+  const { user, loading, signIn, signUp, signOut } = useAuth();
   const [signOutDialogOpen, setSignOutDialogOpen] = useState(false);
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authPending, setAuthPending] = useState(false);
 
   const { data: profile } = useSWR<{ xp: number; badges: { name: string; icon: string }[] }>(
-    status === "authenticated" ? "/api/user/me" : null,
+    user ? "/api/user/me" : null,
     (url: string) => fetch(url).then((r) => r.json())
   );
 
-  if (status === "loading") {
+  async function handleAuth(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setAuthPending(true);
+    try {
+      if (isSignUp) {
+        await signUp(email, password);
+        toast.success("Account created! Welcome to Amend.");
+      } else {
+        await signIn(email, password);
+        toast.success("Signed in successfully.");
+      }
+      setAuthDialogOpen(false);
+      setEmail("");
+      setPassword("");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Authentication failed";
+      toast.error(msg);
+    } finally {
+      setAuthPending(false);
+    }
+  }
+
+  if (loading) {
     return (
       <div className="fixed top-4 right-4 z-10">
         <Skeleton className="h-8 w-8 rounded-full" />
@@ -46,27 +73,75 @@ export function UserMenu() {
     );
   }
 
-  if (status === "unauthenticated") {
+  if (!user) {
     return (
-      <div className="fixed top-4 right-4 z-10">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            className="inline-flex items-center justify-center rounded-md border bg-white/90 px-3 py-1.5 text-sm font-medium shadow-sm backdrop-blur hover:bg-white/95 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 outline-none"
-          >
-            Sign in
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {/* UI-SPEC copy: "Sign in with Google" */}
-            <DropdownMenuItem onClick={() => signIn("google")}>
-              Sign in with Google
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+      <>
+        <div className="fixed top-4 right-4 z-10">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              className="inline-flex items-center justify-center rounded-md border bg-white/90 px-3 py-1.5 text-sm font-medium shadow-sm backdrop-blur hover:bg-white/95 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 outline-none"
+            >
+              Sign in
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => { setIsSignUp(false); setAuthDialogOpen(true); }}>
+                <Mail className="h-4 w-4 mr-2" />
+                Sign in with Email
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { setIsSignUp(true); setAuthDialogOpen(true); }}>
+                <Lock className="h-4 w-4 mr-2" />
+                Create Account
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <Dialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
+          <DialogContent className="sm:max-w-sm">
+            <DialogHeader>
+              <DialogTitle>{isSignUp ? "Create Account" : "Sign in"}</DialogTitle>
+              <DialogDescription>
+                {isSignUp
+                  ? "Enter your email and password to create an account."
+                  : "Enter your email and password to sign in."}
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleAuth} className="flex flex-col gap-4">
+              <Input
+                type="email"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <Input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+              />
+              <Button type="submit" disabled={authPending}>
+                {authPending ? "Please wait..." : isSignUp ? "Create Account" : "Sign in"}
+              </Button>
+              <p className="text-xs text-stone-500 text-center">
+                {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
+                <button
+                  type="button"
+                  className="text-amber-600 hover:underline"
+                  onClick={() => setIsSignUp(!isSignUp)}
+                >
+                  {isSignUp ? "Sign in" : "Create one"}
+                </button>
+              </p>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </>
     );
   }
 
-  const user = session!.user;
   const initials = user.name
     ? user.name
         .split(" ")
@@ -97,7 +172,6 @@ export function UserMenu() {
                 <div className="mt-1">
                   <RoleChip role={user.role} />
                 </div>
-                {/* XP display */}
                 {profile ? (
                   <p className={`text-xs mt-0.5 ${profile.xp > 0 ? "text-amber-600 font-medium" : "text-stone-500"}`}>
                     {profile.xp} XP
@@ -105,7 +179,6 @@ export function UserMenu() {
                 ) : (
                   <Skeleton className="h-4 w-14 mt-0.5" />
                 )}
-                {/* Badge icons */}
                 {profile?.badges && profile.badges.length > 0 && (
                   <div className="flex items-center gap-1 mt-0.5">
                     {profile.badges.map((badge) => (
@@ -116,12 +189,10 @@ export function UserMenu() {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            {/* View Leaderboard */}
             <DropdownMenuItem onClick={() => window.location.href = "/leaderboard"}>
               <Trophy size={16} className="mr-2" />
               View Leaderboard
             </DropdownMenuItem>
-            {/* D-03: Role-aware dashboard links */}
             {(user.role === "REPAIRER" || user.role === "ADMIN") && (
               <DropdownMenuItem onClick={() => { window.location.href = "/repairer"; }}>
                 <Wrench size={16} className="mr-2" />
@@ -135,7 +206,6 @@ export function UserMenu() {
               </DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
-            {/* UI-SPEC copy: "Sign out" — triggers confirmation dialog */}
             <DropdownMenuItem onClick={() => setSignOutDialogOpen(true)}>
               Sign out
             </DropdownMenuItem>
@@ -143,23 +213,18 @@ export function UserMenu() {
         </DropdownMenu>
       </div>
 
-      {/* Sign out confirmation dialog — UI-SPEC copy contract */}
       <Dialog open={signOutDialogOpen} onOpenChange={(open) => setSignOutDialogOpen(open)}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            {/* UI-SPEC: "Sign out of Amend?" */}
             <DialogTitle>Sign out of Amend?</DialogTitle>
-            {/* UI-SPEC: "You can sign back in anytime with your Google account." */}
             <DialogDescription>
-              You can sign back in anytime with your Google account.
+              You can sign back in anytime with your account.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
-            {/* UI-SPEC: "Stay signed in" */}
             <Button variant="outline" onClick={() => setSignOutDialogOpen(false)}>
               Stay signed in
             </Button>
-            {/* UI-SPEC: "Sign out" (destructive) */}
             <Button
               variant="destructive"
               onClick={() => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/lib/auth-context";
 import {
   Sheet,
   SheetContent,
@@ -39,7 +39,7 @@ export function ReportFlow({
   onSubmitted,
   onNearbyIssues,
 }: ReportFlowProps) {
-  const { data: session } = useSession();
+  const { user } = useAuth();
 
   const [step, setStep] = useState<Step>("photo");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -51,7 +51,6 @@ export function ReportFlow({
   const [transitioning, setTransitioning] = useState(false);
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
 
-  // Reset state when sheet opens (new report)
   useEffect(() => {
     if (open) {
       setStep("photo");
@@ -63,9 +62,8 @@ export function ReportFlow({
       setNeighborhood("Mumbai");
       setAiResult(null);
     }
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open]);
 
-  // Cleanup object URL on unmount
   useEffect(() => {
     return () => {
       if (photoPreview) URL.revokeObjectURL(photoPreview);
@@ -74,7 +72,6 @@ export function ReportFlow({
 
   function handleOpenChange(newOpen: boolean) {
     if (!newOpen && photoFile) {
-      // Mid-flow dismiss — show discard dialog
       setDiscardDialogOpen(true);
     } else {
       onOpenChange(newOpen);
@@ -114,10 +111,10 @@ export function ReportFlow({
     title: aiResult?.description?.slice(0, 80) || aiResult?.category || "Civic issue",
     description: aiResult?.description || null,
     categoryId: aiResult?.category || "",
-    photoUrl: null, // set by ConfirmStep after upload
+    photoUrl: null,
     lat,
     lng,
-    reporterId: session?.user?.id ?? "",
+    reporterId: user?.id ?? "",
     severity: (aiResult?.severity as CreateIssueInput["severity"]) ?? "Medium",
   };
 
@@ -128,15 +125,12 @@ export function ReportFlow({
           side="bottom"
           className={`${sheetHeight} rounded-t-2xl px-0 pb-0 transition-[height] duration-250 ease-out z-30`}
         >
-          {/* Drag handle */}
           <div className="w-8 h-1 bg-stone-300 rounded-full mx-auto mt-3 mb-2" />
 
-          {/* Progress dots */}
           <div className="px-4">
             <ProgressDots current={step} />
           </div>
 
-          {/* Step content */}
           <div className="flex-1 overflow-hidden mt-3 h-[calc(100%-4rem)]">
             {step === "photo" && (
               <PhotoStep
@@ -169,7 +163,7 @@ export function ReportFlow({
                 lng={lng}
                 categoryName={aiResult?.category ?? ""}
                 formData={formData}
-                reporterId={session?.user?.id ?? ""}
+                reporterId={user?.id ?? ""}
                 onBack={prevStep}
                 onSubmitted={(issue) => {
                   onOpenChange(false);
@@ -182,7 +176,6 @@ export function ReportFlow({
         </SheetContent>
       </Sheet>
 
-      {/* "Discard report?" confirmation dialog */}
       <Dialog open={discardDialogOpen} onOpenChange={(o) => setDiscardDialogOpen(o)}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>

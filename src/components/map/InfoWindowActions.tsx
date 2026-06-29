@@ -9,7 +9,6 @@ import {
   AlertTriangle,
   FileText,
 } from "lucide-react";
-import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { upvoteAction } from "@/app/actions/verify";
@@ -21,25 +20,25 @@ import {
 } from "@/app/actions/status";
 import { ComplaintLetterSheet } from "@/components/dashboard/ComplaintLetterSheet";
 import type { IssueWithUpvotes, GuardError } from "@/types";
-import type { Session } from "next-auth";
+import type { AuthUser } from "@/lib/auth-context";
 
 interface InfoWindowActionsProps {
   issue: IssueWithUpvotes & {
     _hasUpvoted?: boolean;
     _userProximity?: number | null;
   };
-  session: Session | null;
+  user: AuthUser | null;
   userLat?: number | null;
   userLng?: number | null;
   onResolveOpen: () => void;
   onActionComplete?: () => void;
 }
 
-const PROXIMITY_LIMIT = 500; // meters
+const PROXIMITY_LIMIT = 500;
 
 export function InfoWindowActions({
   issue,
-  session,
+  user,
   userLat,
   userLng,
   onResolveOpen,
@@ -53,8 +52,8 @@ export function InfoWindowActions({
   const [showReopenConfirm, setShowReopenConfirm] = useState(false);
   const [letterSheetOpen, setLetterSheetOpen] = useState(false);
 
-  const role = session?.user?.role;
-  const userId = session?.user?.id;
+  const role = user?.role;
+  const userId = user?.id;
   const proximity = issue._userProximity ?? null;
   const tooFar = proximity !== null && proximity > PROXIMITY_LIMIT;
   const isClaimant = userId === issue.claimedById;
@@ -91,11 +90,10 @@ export function InfoWindowActions({
     }
   }
 
-  // ── Unauthenticated ──────────────────────────────────────────────────────────
-  if (!session) {
+  if (!user) {
     return (
       <button
-        onClick={() => signIn("google")}
+        onClick={() => {}}
         className="w-full text-xs text-amber-700 bg-amber-50 hover:bg-amber-100 rounded px-2 py-1.5 transition-colors"
       >
         Sign in to verify
@@ -103,7 +101,6 @@ export function InfoWindowActions({
     );
   }
 
-  // ── REPORTED ─────────────────────────────────────────────────────────────────
   if (issue.status === "REPORTED") {
     return (
       <div className="flex flex-col gap-1.5">
@@ -148,7 +145,6 @@ export function InfoWindowActions({
         {localCount > 0 && (
           <p className="text-[10px] text-stone-500 text-center">{localCount}/3 upvotes</p>
         )}
-        {/* D-05: complaint letter for reporter */}
         {userId === issue.reporterId && (
           <>
             <Button
@@ -171,7 +167,6 @@ export function InfoWindowActions({
     );
   }
 
-  // ── VERIFIED ─────────────────────────────────────────────────────────────────
   if (issue.status === "VERIFIED") {
     if (role === "REPAIRER" || role === "ADMIN") {
       if (showClaimConfirm) {
@@ -215,7 +210,6 @@ export function InfoWindowActions({
         </Button>
       );
     }
-    // Citizen on VERIFIED
     return (
       <p className="text-[10px] text-amber-600 font-semibold text-center">
         3/3 upvotes ✓ · Verified!
@@ -223,7 +217,6 @@ export function InfoWindowActions({
     );
   }
 
-  // ── IN_PROGRESS ──────────────────────────────────────────────────────────────
   if (issue.status === "IN_PROGRESS") {
     if (isClaimant || role === "ADMIN") {
       if (showUnclaimConfirm) {
@@ -280,7 +273,6 @@ export function InfoWindowActions({
         </div>
       );
     }
-    // Others see claimed-by info, no actions
     return (
       <p className="text-[10px] text-stone-500">
         In Progress · Claimed by {issue.claimedBy?.name ?? "a repairer"}
@@ -288,7 +280,6 @@ export function InfoWindowActions({
     );
   }
 
-  // ── RESOLVED ─────────────────────────────────────────────────────────────────
   if (issue.status === "RESOLVED") {
     const canReopen =
       role === "ADMIN" ||
