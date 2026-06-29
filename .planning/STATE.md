@@ -2,8 +2,8 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Context Captured
-last_updated: "2026-06-29T08:30:04.362Z"
+status: executing
+last_updated: "2026-06-29T09:20:35.438Z"
 progress:
   total_phases: 6
   completed_phases: 0
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-25)
 
 **Core value:** The living city heatmap — every report heats the map, every resolution cools it.
-**Current focus:** Phase 1 — Foundation + Map Core
+**Current focus:** Phase 01 — foundation-map-core
 
 ## Current Phase
 
 **Phase:** 1 — Foundation + Map Core
-**Status:** Context Captured
+**Status:** Executing Phase 01
 **Goal:** Set up auth, database schema, and render the living heatmap.
 **Resume file:** .planning/phases/01-foundation-map-core/01-05-PLAN.md
 

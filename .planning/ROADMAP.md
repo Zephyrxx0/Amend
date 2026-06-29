@@ -27,6 +27,7 @@
 **Depends on:** Nothing (first phase)
 
 **Success Criteria:**
+
 1. User can sign in with Google and session persists across refresh
 2. Google Map renders full-screen with deck.gl HeatmapLayer showing weighted issue density
 3. Issue pins render with correct status colors and category filter chips toggle visibility
@@ -34,8 +35,8 @@
 5. WebGL2 detection in place with fallback for unsupported devices
 
 **Plans:** 5 plans
-
 Plans:
+
 - [ ] 01-01-PLAN.md — Project scaffold: Next.js 14, all deps, shadcn/ui, Tailwind amber, env validation (INFR-04)
 - [ ] 01-02-PLAN.md — Prisma schema + DB push + core types + constants + root layout (INFR-02)
 - [ ] 01-03-PLAN.md — Auth system: NextAuth v5 Google OAuth + JWT + role callbacks + UserMenu (AUTH-01, AUTH-02, AUTH-03)
@@ -57,6 +58,7 @@ Plans:
 **Depends on:** Phase 1
 
 **Success Criteria:**
+
 1. User can upload/capture photo, get AI categorization in <3s, and submit issue
 2. Photo compressed client-side and stored in Supabase Storage with signed URL retrieval
 3. Gemini returns structured JSON category+severity; parse failures fall back gracefully
@@ -77,6 +79,7 @@ Plans:
 **Depends on:** Phase 2
 
 **Success Criteria:**
+
 1. User within 500m can upvote; 3 upvotes auto-transitions to Verified (server-side Haversine check)
 2. Geolocation accuracy check rejects inaccurate positions and offers manual pin alternative
 3. Repairer can Claim → In Progress → upload resolution photo → AI verifies → Resolved
@@ -98,6 +101,7 @@ Plans:
 **Depends on:** Phase 3
 
 **Success Criteria:**
+
 1. SLA deadline auto-computed per issue; overdue issues marked red on map and in dashboards
 2. XP correctly awarded for all tracked actions (report, verify, resolve, verified-bonus)
 3. At least 4 badges awarded at correct milestones with separate citizen/repairer pools
@@ -118,6 +122,7 @@ Plans:
 **Depends on:** Phase 4
 
 **Success Criteria:**
+
 1. Repairer dashboard shows issues sorted overdue-first with claim/resolve actions
 2. Admin dashboard shows aggregate stats + Civic Health Score per zone (0-100, color-coded)
 3. AI Insights panel surfaces top risk zones and recurring patterns from issue history
@@ -139,6 +144,7 @@ Plans:
 **Depends on:** Phase 5
 
 **Success Criteria:**
+
 1. App deployed on Vercel with production build passing (no build errors)
 2. Seed script creates demo data for citizen, repairer, and admin flows
 3. 60-90s demo flow executes end-to-end without dead ends or errors
