@@ -1,7 +1,7 @@
 # Roadmap: Amend
 
 **Created:** 2026-06-25
-**Phases:** 6
+**Phases:** 7
 **Requirements:** 48
 **Granularity:** Standard
 
@@ -111,14 +111,17 @@ Plans:
 **Plans:** 5 plans
 Plans:
 **Wave 1**
+
 - [x] 03-01-PLAN.md — Foundation: schema (Upvote, StatusHistory, Issue fields), sonner, types, listIssues extension (VERF-04, STAT-07)
 - [x] 03-04-PLAN.md — AI photo comparison service + resolution photo storage extension (AI-06, STAT-05)
 
 **Wave 2** *(blocked on Wave 1 completion)*
+
 - [x] 03-02-PLAN.md — Verification service + Server Action: upvote with proximity guard, auto-transition on 3rd upvote (VERF-01, VERF-02, VERF-03, VERF-04)
 - [x] 03-03-PLAN.md — Status service + Server Actions: state machine, claim, resolve, unclaim, reopen, admin verify (STAT-01 through STAT-07, VERF-05)
 
 **Wave 3** *(blocked on Wave 1+2 completion)*
+
 - [x] 03-05-PLAN.md — UI + Integration: role-aware info window, AccuracyMiniMap, ResolveSheet, Sonner toasts, SWR mutations (all 13 requirements)
 
 ---
@@ -175,15 +178,19 @@ Plans:
 **Plans:** 5 plans
 Plans:
 **Wave 0**
+
 - [x] 05-01-PLAN.md — Foundation: resend + react-email install, Phase 5 types, test scaffold, email service + templates (NOTF-01, NOTF-02)
 
 **Wave 1** *(blocked on Wave 0 completion)*
+
 - [x] 05-02-PLAN.md — AI service extensions (complaint letter + insights) + dashboard service (repairer queue, admin stats, health scores, role promotion) (AI-04, AI-05, DASH-01, DASH-02, DASH-04)
 
 **Wave 2** *(blocked on Wave 1 completion)*
+
 - [x] 05-03-PLAN.md — API routes + Server Actions (complaint, insights, admin, status email integration) + middleware role gating (AUTH-04, AI-04, AI-05, DASH-01, DASH-02, DASH-04, NOTF-01)
 
 **Wave 3** *(blocked on Wave 2 completion)*
+
 - [x] 05-04-PLAN.md — Dashboard pages (/repairer + /admin) + components (RepairerQueueTable, AdminStatsGrid, CivicHealthScore, AIInsightsPanel, UserManagement) (AUTH-04, DASH-01, DASH-02, DASH-03, DASH-04)
 - [x] 05-05-PLAN.md — UI Integration: UserMenu dashboard links, InfoWindowActions complaint letter button, ComplaintLetterSheet bottom sheet (AI-04)
 
@@ -224,6 +231,21 @@ Plans:
 **Unmapped:** 0 ✓
 
 All requirements have exactly one owning phase.
+
+### Phase 7: Fix missing config, broken auth, and security issues
+
+**Goal:** Fix all missing/broken configuration, broken authentication, and security issues — fail-fast env validation, auth-gated API routes, hardened session cookies, security headers, rate limiting, input validation, sanitized error logging, clean production build.
+
+**Requirements:** AUTH-01, AUTH-02, AUTH-03, INFR-01, INFR-04
+**Depends on:** Phase 6
+**Plans:** 4 plans
+
+Plans:
+
+- [ ] 07-01-PLAN.md — Config foundation: env vars required, test scaffold, prisma db push + seed (INFR-04)
+- [ ] 07-02-PLAN.md — Auth hardening: middleware gating, session cookie hardening, server-side identity (AUTH-01, AUTH-02, AUTH-03)
+- [ ] 07-03-PLAN.md — Security hardening: security headers, rate limiting, input validation, log sanitization (INFR-01, INFR-04)
+- [ ] 07-04-PLAN.md — Lint fixes + cleanup: fix all lint errors, delete Firebase JSON, clean build (INFR-01)
 
 ---
 *Roadmap created: 2026-06-25*
