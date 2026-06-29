@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+// D-06: three roles; all new Google sign-ins → CITIZEN
+enum Role {
+  CITIZEN
+  REPAIRER
+  ADMIN
+}
+
+// ADR-0001: OVERDUE is a COMPUTED label, NOT a stored status
+// Map renders red when status != RESOLVED && now > slaDeadline
+enum IssueStatus {
+  REPORTED
+  VERIFIED
+  IN_PROGRESS
+  RESOLVED
+}
+
+// ─── NextAuth v5 adapter models ───────────────────────────────────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── Application models ───────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role      @default(CITIZEN) // D-06: all new sign-ins start as CITIZEN
+  createdAt     DateTime  @default(now())
+
+  accounts Account[]
+  sessions Session[]
+  issues   Issue[]   @relation("ReportedBy")
+}
+
+model Category {
+  id   String @id @default(cuid())
+  name String @unique
+  slug String @unique
+
+  issues Issue[]
+}
+
+model Issue {
+  id          String      @id @default(cuid())
+  title       String
+  description String?     @db.Text
+  photoUrl    String?
+  status      IssueStatus @default(REPORTED)
+  lat         Float // D-16: Float (not Decimal, not PostGIS — Prisma has no PostGIS support #2789)
+  lng         Float
+  categoryId  String
+  reporterId  String
+  createdAt   DateTime    @default(now())
+  resolvedAt  DateTime?
+  slaDeadline DateTime?
+
+  category Category @relation(fields: [categoryId], references: [id])
+  reporter User     @relation("ReportedBy", fields: [reporterId], references: [id])
+
+  @@index([categoryId])
+  @@index([status])
+  @@index([createdAt])
+}
