@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logger";
 import { IssueStatus, Prisma, type Role } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { comparePhotos } from "@/lib/services/ai.service";
@@ -127,7 +128,7 @@ export async function claimIssue(
     });
     return { success: true };
   } catch (err: unknown) {
-    console.error("[status.service] claimIssue failed:", err);
+    logError("[status.service] claimIssue failed:", err);
     return { success: false, error: { code: "UNKNOWN", message: "Claim failed." } };
   }
 }
@@ -182,7 +183,7 @@ export async function resolveIssue(
     });
     return { success: true };
   } catch (err) {
-    console.error("[status.service] resolveIssue failed:", err);
+    logError("[status.service] resolveIssue failed:", err);
     return { success: false, error: { code: "UNKNOWN", message: "Resolve failed." } };
   }
 }
@@ -215,7 +216,7 @@ export async function unclaimIssue(
     });
     return { success: true };
   } catch (err) {
-    console.error("[status.service] unclaimIssue failed:", err);
+    logError("[status.service] unclaimIssue failed:", err);
     return { success: false, error: { code: "UNKNOWN", message: "Unclaim failed." } };
   }
 }
@@ -263,7 +264,7 @@ export async function reopenIssue(
     });
     return { success: true };
   } catch (err) {
-    console.error("[status.service] reopenIssue failed:", err);
+    logError("[status.service] reopenIssue failed:", err);
     return { success: false, error: { code: "UNKNOWN", message: "Reopen failed." } };
   }
 }
@@ -305,7 +306,7 @@ export async function adminVerify(
     });
     return { success: true };
   } catch (err) {
-    console.error("[status.service] adminVerify failed:", err);
+    logError("[status.service] adminVerify failed:", err);
     return { success: false, error: { code: "UNKNOWN", message: "Admin verify failed." } };
   }
 }

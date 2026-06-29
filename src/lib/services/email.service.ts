@@ -1,4 +1,5 @@
 "use server";
+import { logError } from "@/lib/logger";
 
 import { Resend } from "resend";
 import { render } from "react-email";
@@ -37,7 +38,7 @@ export async function sendStatusChangeEmail(params: StatusChangeParams): Promise
       html,
     });
   } catch (error) {
-    console.error("[email.service] sendStatusChangeEmail failed:", error);
+    logError("[email.service] sendStatusChangeEmail failed:", error);
   }
 }
 
@@ -66,6 +67,6 @@ export async function sendResolvedRepairerEmail(params: ResolvedRepairerParams):
       html,
     });
   } catch (error) {
-    console.error("[email.service] sendResolvedRepairerEmail failed:", error);
+    logError("[email.service] sendResolvedRepairerEmail failed:", error);
   }
 }

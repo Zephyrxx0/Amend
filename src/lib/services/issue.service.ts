@@ -1,3 +1,4 @@
+"use server";
 import { prisma } from "@/lib/db";
 import type { IssueWithCategory, IssueWithUpvotes, NearbyIssue, CreateIssueInput, CreateIssueServiceInput } from "@/types";
 import { haversineDistance } from "@/lib/geo";
@@ -42,8 +43,7 @@ const SEVERITY_MAP: Record<string, number> = {
 export async function createIssue(
   input: CreateIssueServiceInput
 ): Promise<IssueWithCategory> {
-  "use server";
-
+  
   const category = await prisma.category.findFirst({
     where: { name: input.categoryId }, // input.categoryId is the category name string
   });

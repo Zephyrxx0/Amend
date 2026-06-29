@@ -1,4 +1,5 @@
 "use server";
+import { logError } from "@/lib/logger";
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/services/auth.service";
@@ -54,7 +55,7 @@ async function sendTransitionEmails(
       });
     }
   } catch (err) {
-    console.error("[status.ts] sendTransitionEmails failed:", err);
+    logError("[status.ts] sendTransitionEmails failed:", err);
   }
 }
 

@@ -1,4 +1,5 @@
 "use server";
+import { logError } from "@/lib/logger";
 
 import { GoogleGenAI, Type } from "@google/genai";
 import { z } from "zod";
@@ -69,10 +70,10 @@ export async function comparePhotos(
     const parsed = JSON.parse(stripCodeFences(text));
     const validated = PhotoComparisonSchema.safeParse(parsed);
     if (validated.success) return validated.data;
-    console.error("[ai.service] comparePhotos Zod failed:", validated.error.issues);
+    logError("[ai.service] comparePhotos Zod failed:", validated.error.issues);
     return COMPARISON_FALLBACK;
   } catch (err) {
-    console.error("[ai.service] comparePhotos failed:", err);
+    logError("[ai.service] comparePhotos failed:", err);
     return COMPARISON_FALLBACK;
   }
 }
@@ -181,10 +182,10 @@ export async function categorizePhoto(
       return validated.data;
     }
 
-    console.error("[ai.service] Zod validation failed:", validated.error.issues);
+    logError("[ai.service] Zod validation failed:", validated.error.issues);
     return FALLBACK_RESULT;
   } catch (err) {
-    console.error("[ai.service] categorizePhoto failed:", err);
+    logError("[ai.service] categorizePhoto failed:", err);
     return FALLBACK_RESULT;
   }
 }
@@ -247,10 +248,10 @@ export async function generateComplaintLetter(issueData: {
     const parsed = JSON.parse(stripCodeFences(text));
     const validated = LetterSchema.safeParse(parsed);
     if (validated.success) return validated.data;
-    console.error("[ai.service] generateComplaintLetter Zod failed:", validated.error.issues);
+    logError("[ai.service] generateComplaintLetter Zod failed:", validated.error.issues);
     return FALLBACK_LETTER;
   } catch (err) {
-    console.error("[ai.service] generateComplaintLetter failed:", err);
+    logError("[ai.service] generateComplaintLetter failed:", err);
     return FALLBACK_LETTER;
   }
 }

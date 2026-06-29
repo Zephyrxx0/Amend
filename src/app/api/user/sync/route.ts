@@ -1,8 +1,15 @@
+import { logError } from "@/lib/logger";
+import { authLimiter } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { getAdminAuth } from "@/lib/firebase-admin";
 import { prisma } from "@/lib/db";
 
 export async function POST(request: Request) {
+  // RATE LIMITER
+  const ip = (request?.headers?.get("x-forwarded-for") ?? "anonymous").split(",")[0].trim();
+  const { allowed } = authLimiter.check(`user:${ip}`);
+  if (!allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": "60" } });
+
   try {
     const authHeader = request.headers.get("Authorization");
     const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
@@ -28,7 +35,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("[/api/user/sync] Error:", error);
+    logError("[/api/user/sync] Error:", error);
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 }

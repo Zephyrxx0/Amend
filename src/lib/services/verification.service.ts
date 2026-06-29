@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logger";
 import { IssueStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { haversineDistance } from "@/lib/geo";
@@ -106,7 +107,7 @@ export async function upvoteIssue(
         error: { code: "UPVOTE_ALREADY_CAST", message: "You've already upvoted this issue." },
       };
     }
-    console.error("[verification.service] upvoteIssue failed:", err);
+    logError("[verification.service] upvoteIssue failed:", err);
     return { success: false, error: { code: "UNKNOWN", message: "Something went wrong." } };
   }
 }

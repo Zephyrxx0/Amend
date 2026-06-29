@@ -1,10 +1,17 @@
+import { logError } from "@/lib/logger";
+import { authLimiter } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/services/auth.service";
 import { getUserProfile, ensureBadgesSeeded } from "@/lib/services/gamification.service";
 
 let seeded = false;
 
-export async function GET() {
+export async function GET(request: Request) {
+  // RATE LIMITER
+  const ip = (request?.headers?.get("x-forwarded-for") ?? "anonymous").split(",")[0].trim();
+  const { allowed } = authLimiter.check(`user:${ip}`);
+  if (!allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": "60" } });
+
   try {
     if (!seeded) {
       await ensureBadgesSeeded();
@@ -23,7 +30,7 @@ export async function GET() {
 
     return NextResponse.json(profile);
   } catch (error) {
-    console.error("[/api/user/me] Error:", error);
+    logError("[/api/user/me] Error:", error);
     return NextResponse.json(
       { error: "Failed to fetch user profile" },
       { status: 500 }

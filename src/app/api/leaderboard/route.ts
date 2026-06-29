@@ -1,9 +1,15 @@
+import { logError } from "@/lib/logger";
+import { issuesLimiter } from "@/lib/rate-limit";
 import { type NextRequest, NextResponse } from "next/server";
 import { getLeaderboard, ensureBadgesSeeded } from "@/lib/services/gamification.service";
 
 let seeded = false;
 
 export async function GET(request: NextRequest) {
+  const ip = (request.headers.get("x-forwarded-for") ?? "anonymous").split(",")[0].trim();
+  const { allowed } = issuesLimiter.check(`leaderboard:${ip}`);
+  if (!allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": "60" } });
+
   try {
     if (!seeded) {
       await ensureBadgesSeeded();
@@ -27,7 +33,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(ranked);
   } catch (error) {
-    console.error("[/api/leaderboard] Error:", error);
+    logError("[/api/leaderboard] Error:", error);
     return NextResponse.json(
       { error: "Failed to fetch leaderboard data" },
       { status: 500 }

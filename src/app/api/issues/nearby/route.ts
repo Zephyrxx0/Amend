@@ -1,7 +1,13 @@
+import { logError } from "@/lib/logger";
+import { issuesLimiter } from "@/lib/rate-limit";
 import { type NextRequest, NextResponse } from "next/server";
 import { findNearbyIssues } from "@/lib/services/issue.service";
 
 export async function GET(request: NextRequest) {
+  const ip = (request.headers.get("x-forwarded-for") ?? "anonymous").split(",")[0].trim();
+  const { allowed } = issuesLimiter.check(`issues:${ip}`);
+  if (!allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": "60" } });
+
   try {
     const { searchParams } = request.nextUrl;
     const lat = parseFloat(searchParams.get("lat") ?? "");
@@ -16,7 +22,7 @@ export async function GET(request: NextRequest) {
     const nearby = await findNearbyIssues(lat, lng, radius, categoryId);
     return NextResponse.json(nearby);
   } catch (error) {
-    console.error("[/api/issues/nearby] Error:", error);
+    logError("[/api/issues/nearby] Error:", error);
     return NextResponse.json(
       { error: "Failed to fetch nearby issues" },
       { status: 500 }

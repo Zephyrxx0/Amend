@@ -1,8 +1,15 @@
+import { logError } from "@/lib/logger";
+import { authLimiter } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { getAdminAuth } from "@/lib/firebase-admin";
 import { prisma } from "@/lib/db";
 
 export async function POST(request: Request) {
+  // RATE LIMITER
+  const ip = (request?.headers?.get("x-forwarded-for") ?? "anonymous").split(",")[0].trim();
+  const { allowed } = authLimiter.check(`auth:${ip}`);
+  if (!allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": "60" } });
+
   try {
     const { idToken } = await request.json();
     if (!idToken) {
@@ -42,7 +49,7 @@ export async function POST(request: Request) {
     });
     return response;
   } catch (error) {
-    console.error("[/api/auth/session] Error:", error);
+    logError("[/api/auth/session] Error:", error);
     return NextResponse.json({ error: "Failed to create session" }, { status: 401 });
   }
 }

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/logger";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { BADGE_DEFINITIONS } from "@/lib/constants";
@@ -37,7 +38,7 @@ export async function awardXP(
     );
     return { success: true, newXp };
   } catch (err) {
-    console.error("[gamification.service] awardXP failed:", err);
+    logError("[gamification.service] awardXP failed:", err);
     return { success: false, error: (err as Error).message };
   }
 }
