@@ -6,11 +6,27 @@ export const authConfig: NextAuthConfig = {
   session: { strategy: "jwt" },
   pages: { signIn: "/" },
   callbacks: {
-    authorized() {
-      // Phase 1: permissive — all routes allowed
-      // Future phases: check auth.user.role for /dashboard, /admin, etc.
-      return true;
+    authorized({ request, auth }) {
+      const pathname = request.nextUrl.pathname;
+
+      // Public routes — always allowed
+      if (pathname === "/" || pathname.startsWith("/api/")) return true;
+
+      // D-01/D-02: /repairer requires REPAIRER or ADMIN role
+      if (pathname.startsWith("/repairer")) {
+        const role = (auth?.user as { role?: string } | undefined)?.role;
+        return role === "REPAIRER" || role === "ADMIN";
+      }
+
+      // D-01/D-02: /admin requires ADMIN role only
+      if (pathname.startsWith("/admin")) {
+        const role = (auth?.user as { role?: string } | undefined)?.role;
+        return role === "ADMIN";
+      }
+
+      // Other routes (/leaderboard, etc.) — allow if authenticated
+      return !!auth;
     },
   },
-  providers: [], // providers live in auth.ts; Edge doesn't support OAuth flows
+  providers: [], // providers configured in auth.ts; Edge doesn't support OAuth flows
 };
