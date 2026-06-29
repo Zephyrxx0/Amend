@@ -68,13 +68,22 @@ Plans:
 
 **Research flag:** Gemini structured output; image preprocessing; HEIC handling
 
-**Plans:** 5 plans
-Plans:
+**Plans:** 5 plansPlans:
+**Wave 1**
 
 - [ ] 02-01-PLAN.md — Dependencies, Prisma schema (severity field), env validation, shadcn components, test scaffold
 - [ ] 02-02-PLAN.md — AI service (Gemini categorization + Zod fallback), storage service (Supabase upload), TypeScript types
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 02-03-PLAN.md — Issue service extension (createIssue, findNearbyIssues), nearby API route, createIssue Server Action
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 02-04-PLAN.md — Report flow UI: PhotoStep, ReviewStep, ConfirmStep, support components (FAB, progress dots, scanning overlay, pulse ring, geolocation hook)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
 - [ ] 02-05-PLAN.md — ReportFlow orchestrator + MapContainer integration (sheet lifecycle, submit animation, SWR cache mutation)
 
 ---

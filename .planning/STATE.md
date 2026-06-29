@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-06-29T09:59:10.090Z"
+last_updated: "2026-06-29T10:48:30.594Z"
 progress:
   total_phases: 6
   completed_phases: 1
@@ -24,9 +24,9 @@ See: .planning/PROJECT.md (updated 2026-06-25)
 ## Current Phase
 
 **Phase:** 1 — Foundation + Map Core
-**Status:** Executing Phase 01
+**Status:** Ready to execute
 **Goal:** Set up auth, database schema, and render the living heatmap.
-**Resume file:** .planning/phases/02-ai-issue-reporting/02-CONTEXT.md
+**Resume file:** .planning/phases/02-ai-issue-reporting/02-UI-SPEC.md
 
 ## Progress
 
