@@ -12,7 +12,7 @@ export async function promoteAction(
     return { success: false, error: { code: "UNAUTHORIZED", message: "Only admins can promote users." } };
   }
 
-  const result = await promoteToRepairer(userId, user.id);
+  const result = await promoteToRepairer(userId);
   if (result.success) {
     revalidatePath("/admin");
   }

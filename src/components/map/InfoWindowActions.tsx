@@ -6,7 +6,6 @@ import {
   Briefcase,
   RotateCcw,
   ShieldCheck,
-  AlertTriangle,
   FileText,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -58,7 +57,7 @@ export function InfoWindowActions({
   const tooFar = proximity !== null && proximity > PROXIMITY_LIMIT;
   const isClaimant = userId === issue.claimedById;
 
-  async function handleAction<T>(
+  async function handleAction(
     key: string,
     fn: () => Promise<{ success: boolean; error?: GuardError }>
   ) {

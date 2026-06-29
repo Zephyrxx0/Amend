@@ -142,8 +142,7 @@ export async function getCivicHealthScore(): Promise<ZoneHealth[]> {
 // ─── Role promotion ───────────────────────────────────────────────────────────
 
 export async function promoteToRepairer(
-  userId: string,
-  adminId: string
+  userId: string
 ): Promise<{ success: boolean; error?: { code: string; message: string } }> {
   const user = await prisma.user.findUnique({
     where: { id: userId },

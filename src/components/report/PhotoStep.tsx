@@ -5,7 +5,6 @@ import imageCompression from "browser-image-compression";
 import { Camera, Image, MapPin, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGeolocation } from "@/hooks/useGeolocation";
-import { MUMBAI_CENTER } from "@/lib/constants";
 
 interface PhotoStepProps {
   onPhotoReady: (file: File, preview: string) => void;

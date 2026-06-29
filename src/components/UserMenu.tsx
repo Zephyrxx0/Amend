@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import useSWR from "swr";
-import Link from "next/link";
-import { Trophy, Wrench, LayoutDashboard, Mail, Lock, X } from "lucide-react";
+import { Trophy, Wrench, LayoutDashboard, Mail, Lock } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,

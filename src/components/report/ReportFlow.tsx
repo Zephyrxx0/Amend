@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "@/lib/auth-context";
 import {
   Sheet,
   SheetContent,
@@ -39,14 +38,11 @@ export function ReportFlow({
   onSubmitted,
   onNearbyIssues,
 }: ReportFlowProps) {
-  const { user } = useAuth();
-
   const [step, setStep] = useState<Step>("photo");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [lat, setLat] = useState(mapCenter.lat);
   const [lng, setLng] = useState(mapCenter.lng);
-  const [neighborhood, setNeighborhood] = useState("Mumbai");
   const [aiResult, setAiResult] = useState<AIResult | null>(null);
   const [transitioning, setTransitioning] = useState(false);
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
@@ -59,7 +55,6 @@ export function ReportFlow({
       setPhotoPreview(null);
       setLat(mapCenter.lat);
       setLng(mapCenter.lng);
-      setNeighborhood("Mumbai");
       setAiResult(null);
     }
   }, [open]);
@@ -137,10 +132,9 @@ export function ReportFlow({
                   setPhotoFile(file);
                   setPhotoPreview(preview);
                 }}
-                onLocationChange={(plat, plng, phood) => {
+                onLocationChange={(plat, plng) => {
                   setLat(plat);
                   setLng(plng);
-                  setNeighborhood(phood);
                 }}
                 onNext={nextStep}
                 initialLat={mapCenter.lat}

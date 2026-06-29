@@ -1,6 +1,6 @@
 "use server";
 import { prisma } from "@/lib/db";
-import type { IssueWithCategory, IssueWithUpvotes, NearbyIssue, CreateIssueInput, CreateIssueServiceInput } from "@/types";
+import type { IssueWithCategory, IssueWithUpvotes, NearbyIssue, CreateIssueServiceInput } from "@/types";
 import { haversineDistance } from "@/lib/geo";
 import { computeSlaDeadline } from "@/lib/constants";
 import { awardXPInTx, checkAndAwardBadgesInTx } from "@/lib/services/gamification.service";

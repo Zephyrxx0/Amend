@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { comparePhotos } from "@/lib/services/ai.service";
 import { awardXPInTx, checkAndAwardBadgesInTx } from "@/lib/services/gamification.service";
 import { computeSlaDeadline } from "@/lib/constants";
-import type { GuardError, StatusHistoryEntry } from "@/types";
+import type { GuardError } from "@/types";
 
 // ─── State machine (ADR-0001, ADR-0002) ──────────────────────────────────────
 
