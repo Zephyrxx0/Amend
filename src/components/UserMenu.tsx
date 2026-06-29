@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { useSession, signIn, signOut } from "next-auth/react";
+import useSWR from "swr";
+import Link from "next/link";
+import { Trophy } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -22,12 +25,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RoleChip } from "@/components/RoleChip";
+import { BadgeIcon } from "@/components/gamification/BadgeIcon";
 
 // D-03: full user menu in top-right — avatar + role chip + sign out
 // D-02: inline button morph for unauthenticated state
 export function UserMenu() {
   const { data: session, status } = useSession();
   const [signOutDialogOpen, setSignOutDialogOpen] = useState(false);
+
+  const { data: profile } = useSWR<{ xp: number; badges: { name: string; icon: string }[] }>(
+    status === "authenticated" ? "/api/user/me" : null,
+    (url: string) => fetch(url).then((r) => r.json())
+  );
 
   if (status === "loading") {
     return (
@@ -88,8 +97,30 @@ export function UserMenu() {
                 <div className="mt-1">
                   <RoleChip role={user.role} />
                 </div>
+                {/* XP display */}
+                {profile ? (
+                  <p className={`text-xs mt-0.5 ${profile.xp > 0 ? "text-amber-600 font-medium" : "text-stone-500"}`}>
+                    {profile.xp} XP
+                  </p>
+                ) : (
+                  <Skeleton className="h-4 w-14 mt-0.5" />
+                )}
+                {/* Badge icons */}
+                {profile?.badges && profile.badges.length > 0 && (
+                  <div className="flex items-center gap-1 mt-0.5">
+                    {profile.badges.map((badge) => (
+                      <BadgeIcon key={badge.name} icon={badge.icon} name={badge.name} size={16} />
+                    ))}
+                  </div>
+                )}
               </div>
             </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {/* View Leaderboard */}
+            <DropdownMenuItem onClick={() => window.location.href = "/leaderboard"}>
+              <Trophy size={16} className="mr-2" />
+              View Leaderboard
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             {/* UI-SPEC copy: "Sign out" — triggers confirmation dialog */}
             <DropdownMenuItem onClick={() => setSignOutDialogOpen(true)}>

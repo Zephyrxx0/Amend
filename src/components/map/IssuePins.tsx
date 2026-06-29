@@ -10,6 +10,7 @@ import { STATUS_PIN_COLORS, MUMBAI_CENTER } from "@/lib/constants";
 import { PulseRing } from "@/components/report/PulseRing";
 import { InfoWindowActions } from "./InfoWindowActions";
 import { AccuracyMiniMap } from "./AccuracyMiniMap";
+import { OverdueBadge } from "./OverdueBadge";
 import type { IssueWithUpvotes } from "@/types";
 import type { IssueStatus } from "@prisma/client";
 import { formatDistanceToNow } from "date-fns";
@@ -117,7 +118,7 @@ export function IssuePins({
           position={{ lat: selectedIssue.lat, lng: selectedIssue.lng }}
           onCloseClick={handleCloseInfoWindow}
         >
-          <div className="w-52 text-stone-900">
+          <div className={`w-52 text-stone-900 ${isOverdue(selectedIssue) ? "border-l-2 border-red-500 pl-2" : ""}`}>
             {/* Status badge + category */}
             <div className="flex items-center gap-1.5 mb-1">
               <div
@@ -126,6 +127,13 @@ export function IssuePins({
               />
               <span className="text-xs text-stone-500">{selectedIssue.category.name}</span>
             </div>
+
+            {/* SLA countdown / overdue badge */}
+            {selectedIssue.slaDeadline && selectedIssue.status !== "RESOLVED" && (
+              <div className="mb-1">
+                <OverdueBadge slaDeadline={selectedIssue.slaDeadline} status={selectedIssue.status} />
+              </div>
+            )}
 
             <p className="text-sm font-semibold leading-snug mb-1">{selectedIssue.title}</p>
 
