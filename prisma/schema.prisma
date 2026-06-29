@@ -93,6 +93,7 @@ model Issue {
   title       String
   description String?     @db.Text
   photoUrl    String?
+  severity    Int         @default(2) // D-10: 1=Low, 2=Medium, 3=High
   status      IssueStatus @default(REPORTED)
   lat         Float // D-16: Float (not Decimal, not PostGIS — Prisma has no PostGIS support #2789)
   lng         Float
