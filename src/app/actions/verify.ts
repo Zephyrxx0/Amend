@@ -22,6 +22,7 @@ export async function upvoteAction(
 
   if (result.success) {
     revalidatePath("/");
+    revalidatePath("/leaderboard");
   }
 
   return { success: result.success, error: result.error };
