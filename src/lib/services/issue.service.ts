@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
-import type { IssueWithCategory } from "@/types";
+import type { IssueWithCategory, NearbyIssue, CreateIssueInput } from "@/types";
+import { haversineDistance } from "@/lib/geo";
 
 /**
  * List issues with optional category filter.
@@ -18,4 +19,97 @@ export async function listIssues(
     include: { category: true },
     orderBy: { createdAt: "desc" },
   }) as Promise<IssueWithCategory[]>;
+}
+
+const SEVERITY_MAP: Record<string, number> = {
+  Low: 1,
+  Medium: 2,
+  High: 3,
+};
+
+/**
+ * Create a new issue from form data.
+ * Resolves category name → ID, maps severity string → Int.
+ * Sets status to REPORTED (all new issues start here).
+ */
+export async function createIssue(
+  input: CreateIssueInput
+): Promise<IssueWithCategory> {
+  "use server";
+
+  const category = await prisma.category.findFirst({
+    where: { name: input.categoryId }, // input.categoryId is the category name string
+  });
+
+  if (!category) {
+    throw new Error(`Category not found: ${input.categoryId}`);
+  }
+
+  const severityNum = SEVERITY_MAP[input.severity] ?? 2;
+
+  const issue = await prisma.issue.create({
+    data: {
+      title: input.title,
+      description: input.description,
+      categoryId: category.id,
+      photoUrl: input.photoUrl,
+      lat: input.lat,
+      lng: input.lng,
+      reporterId: input.reporterId,
+      severity: severityNum,
+      status: "REPORTED",
+    },
+    include: { category: true },
+  });
+
+  return issue as IssueWithCategory;
+}
+
+/**
+ * Find issues within a radius (meters) of a lat/lng point.
+ * Uses bounding box pre-filter + Haversine distance filter.
+ * Sorts same-category results first when categoryId is provided (D-16).
+ */
+export async function findNearbyIssues(
+  lat: number,
+  lng: number,
+  radiusMeters = 100,
+  categoryId?: string
+): Promise<NearbyIssue[]> {
+  // Bounding box pre-filter
+  const latDelta = radiusMeters / 111320;
+  const lngDelta =
+    radiusMeters / (111320 * Math.cos((lat * Math.PI) / 180));
+
+  const candidates = await prisma.issue.findMany({
+    where: {
+      lat: { gte: lat - latDelta, lte: lat + latDelta },
+      lng: { gte: lng - lngDelta, lte: lng + lngDelta },
+    },
+    include: {
+      category: true,
+      reporter: { select: { name: true } },
+    },
+    take: 20,
+  });
+
+  // Haversine distance filter
+  const nearby: NearbyIssue[] = candidates
+    .map((issue) => ({
+      ...(issue as unknown as IssueWithCategory),
+      distance: haversineDistance(lat, lng, issue.lat, issue.lng),
+    }))
+    .filter((issue) => issue.distance <= radiusMeters);
+
+  // D-16: sort same-category first, then by distance
+  nearby.sort((a, b) => {
+    if (categoryId) {
+      const aMatch = a.category.name === categoryId ? 0 : 1;
+      const bMatch = b.category.name === categoryId ? 0 : 1;
+      if (aMatch !== bMatch) return aMatch - bMatch;
+    }
+    return a.distance - b.distance;
+  });
+
+  return nearby;
 }
