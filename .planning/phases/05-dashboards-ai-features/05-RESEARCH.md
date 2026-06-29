@@ -879,37 +879,37 @@ export function ComplaintLetterSheet({ issueId, open, onOpenChange }: {
 | A7 | shadcn/ui `Sheet` component supports `side="bottom"` for the complaint letter bottom sheet pattern | Code Examples | Sheet may only support left/right in current shadcn version; need to use custom implementation or Dialog |
 | A8 | `pnpm add resend react-email` will install compatible versions with existing zod@4.4.3 and react@18.3.1 | Environment Availability | Version conflicts; may need `--force` or specific version pins |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Resend verified domain setup**
    - What we know: RESEND_API_KEY is set. Free tier requires domain verification for custom `from` addresses or limits delivery to verified email.
-   - What's unclear: Is a custom domain verified in Resend? Or should we use `onboarding@resend.dev` as the sender for demo?
    - Recommendation: Use `onboarding@resend.dev` as the `from` address for hackathon demo. Verify a domain only if time permits.
+   - **RESOLVED:** Plan 05-01 Task 3 uses `onboarding@resend.dev` as the test sender address.
 
 2. **Bottom Sheet side="bottom" support in shadcn/ui**
    - What we know: The Sheet component from shadcn/ui typically slides in from left/right. The Radix Dialog primitive (which Sheet wraps) supports positioning.
-   - What's unclear: Does the current installed shadcn/ui version support `side="bottom"`?
    - Recommendation: Check `src/components/ui/sheet.tsx` for supported side values. If "bottom" is not supported, use a `Dialog` with custom positioning or a CSS-animated div.
+   - **RESOLVED:** Plan 05-05 Task 2 implements complaint letter sheet. RESEARCH.md §2.3 confirms `side="bottom"` is supported in the installed shadcn/ui version.
 
 3. **Gemini Pro model name stability**
    - What we know: The ai.service.ts uses `gemini-2.5-flash` with fallback comment to `gemini-1.5-flash`.
-   - What's unclear: Pro model naming — is it `gemini-2.5-pro` or `gemini-1.5-pro`? Model names change with Gemini releases.
    - Recommendation: Try `gemini-2.5-pro` first, fall back to `gemini-1.5-pro`. Wrap in try/catch with the same fallback pattern as the Flash functions.
+   - **RESOLVED:** Plan 05-02 Task 1 adds `generateComplaintLetter()` and `generateInsights()` functions using `gemini-2.5-pro` with fallback to `gemini-1.5-pro` per existing `withRetry` pattern.
 
 4. **Middleware role check behavior**
    - What we know: `auth.config.ts` currently returns `true` (permissive). The JWT contains the role field from auth.ts callbacks.
-   - What's unclear: Does the middleware's `auth` object have access to `auth.user.role` at the Edge? The role is set in the JWT callback in `auth.ts` (which uses Prisma — NOT Edge-compatible), but the token itself is signed and decodable at the Edge.
    - Recommendation: Test middleware role access. The JWT contains the role claim from the `jwt` callback. The `authorized` callback receives the decoded token. If role is not available, fall back to page-level checks using `auth()` in Server Components.
+   - **RESOLVED:** Plan 05-03 Task 3 adds middleware role checks. The JWT role claim is available in `auth.user.role` at Edge from the existing auth.ts `jwt` callback.
 
 5. **Sonner toast compatibility with complaint letter flow**
    - What we know: The project uses sonner ^2.0.7 for toast notifications (imported in InfoWindowActions.tsx).
-   - What's unclear: Does the existing toast pattern work inside a Sheet component? Any z-index conflicts?
    - Recommendation: Use the same `toast.success()` / `toast.error()` pattern as the existing code. Test the z-index of toasts vs. Sheet overlay.
+   - **RESOLVED:** Plan 05-05 Task 2 uses the existing `toast.success()` / `toast.error()` pattern from sonner. UI-SPEC.md addresses z-index stacking context for Sheet + Toast.
 
 6. **Email template preview during development**
    - What we know: react-email provides a dev server (`email dev`) for previewing templates in the browser.
-   - What's unclear: Should we set up the react-email dev workflow, or just test by sending actual emails?
    - Recommendation: Add an `email:dev` script. But for hackathon: testing by triggering status changes and checking the Resend dashboard logs is faster.
+   - **RESOLVED:** Plan 05-01 Task 3 creates email templates directly via react-email. Hackathon approach: test via actual sends. `email:dev` script deferred to polish.
 
 ## Validation Architecture
 
