@@ -108,6 +108,19 @@ Plans:
 
 **Research flag:** Haversine in Prisma raw queries; state machine guards; geolocation UX
 
+**Plans:** 5 plans
+Plans:
+**Wave 1**
+- [ ] 03-01-PLAN.md — Foundation: schema (Upvote, StatusHistory, Issue fields), sonner, types, listIssues extension (VERF-04, STAT-07)
+- [ ] 03-04-PLAN.md — AI photo comparison service + resolution photo storage extension (AI-06, STAT-05)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 03-02-PLAN.md — Verification service + Server Action: upvote with proximity guard, auto-transition on 3rd upvote (VERF-01, VERF-02, VERF-03, VERF-04)
+- [ ] 03-03-PLAN.md — Status service + Server Actions: state machine, claim, resolve, unclaim, reopen, admin verify (STAT-01 through STAT-07, VERF-05)
+
+**Wave 3** *(blocked on Wave 1+2 completion)*
+- [ ] 03-05-PLAN.md — UI + Integration: role-aware info window, AccuracyMiniMap, ResolveSheet, Sonner toasts, SWR mutations (all 13 requirements)
+
 ---
 
 ## Phase 4: SLA + Gamification
