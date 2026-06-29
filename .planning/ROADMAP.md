@@ -33,6 +33,15 @@
 4. Heatmap responds to data changes (adding/resolving issues changes intensity)
 5. WebGL2 detection in place with fallback for unsupported devices
 
+**Plans:** 5 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Project scaffold: Next.js 14, all deps, shadcn/ui, Tailwind amber, env validation (INFR-04)
+- [ ] 01-02-PLAN.md — Prisma schema + DB push + core types + constants + root layout (INFR-02)
+- [ ] 01-03-PLAN.md — Auth system: NextAuth v5 Google OAuth + JWT + role callbacks + UserMenu (AUTH-01, AUTH-02, AUTH-03)
+- [ ] 01-04-PLAN.md — Data layer: heatmap service + API routes + SWR hooks + seed script (MAP-01, MAP-05, INFR-02)
+- [ ] 01-05-PLAN.md — Map product surface: deck.gl heatmap + pins + filter chips + pages (MAP-01, MAP-02, MAP-03, MAP-04, MAP-05, MAP-06)
+
 **UI hint:** yes
 
 **Research flag:** deck.gl + Google Maps integration; WebGL2 fallback strategy
