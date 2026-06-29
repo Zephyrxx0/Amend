@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import useSWR from "swr";
+import { useAuth } from "@/lib/auth-context";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
@@ -18,12 +19,49 @@ const fetcher = (url: string): Promise<RepairerQueueItem[]> =>
   fetch(url).then((r) => { if (!r.ok) throw new Error(r.statusText); return r.json(); });
 
 export default function RepairerPage() {
+  const { user, loading } = useAuth();
   const [sort, setSort] = useState<"overdue" | "severity">("overdue");
   const [zone, setZone] = useState("All Zones");
 
   const queryZone = zone === "All Zones" ? "" : zone;
   const swrKey = `/api/dashboard/repairer?sort=${sort}${queryZone ? `&zone=${encodeURIComponent(queryZone)}` : ""}`;
-  const { data, error, isLoading, mutate } = useSWR<RepairerQueueItem[]>(swrKey, fetcher);
+  // All hooks must be called unconditionally — guards below handle rendering
+  const { data, error, isLoading, mutate } = useSWR<RepairerQueueItem[]>(
+    !loading && user && (user.role === "REPAIRER" || user.role === "ADMIN") ? swrKey : null,
+    fetcher
+  );
+
+  // Auth guard: unauthenticated (D-10)
+  if (!loading && !user) {
+    return (
+      <div className="min-h-screen bg-stone-50 grid place-items-center">
+        <div className="text-center max-w-md px-6">
+          <p className="text-sm text-stone-700 mb-2">
+            Sign in as a repairer to access this page.
+          </p>
+          <a href="/" className="text-sm text-amber-600 underline underline-offset-2 hover:text-amber-700">
+            Go to sign in
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  // Role guard: wrong role (D-10)
+  if (!loading && user && user.role !== "REPAIRER" && user.role !== "ADMIN") {
+    return (
+      <div className="min-h-screen bg-stone-50 grid place-items-center">
+        <div className="text-center max-w-md px-6">
+          <p className="text-sm text-stone-700 mb-2">
+            Repairer access required — your role: {user.role === "CITIZEN" ? "Citizen" : user.role}
+          </p>
+          <a href="/" className="text-sm text-amber-600 underline underline-offset-2 hover:text-amber-700">
+            Back to map
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-stone-50">

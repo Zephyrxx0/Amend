@@ -1,13 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { generateInsightsAction } from "@/app/actions/insights";
 import type { CivicInsights } from "@/lib/services/ai.service";
 
-export function AIInsightsPanel() {
+interface AIInsightsPanelProps {
+  issueCount?: number;
+}
+
+export function AIInsightsPanel({ issueCount }: AIInsightsPanelProps) {
   const [insights, setInsights] = useState<CivicInsights | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,6 +28,17 @@ export function AIInsightsPanel() {
     } finally {
       setLoading(false);
     }
+  }
+
+  // Empty state: no issues to analyze (D-09)
+  if (issueCount !== undefined && issueCount === 0 && !insights) {
+    return (
+      <div className="text-center py-8">
+        <Lightbulb className="h-8 w-8 text-stone-300 mx-auto mb-2" />
+        <p className="text-sm text-stone-500">No issues to analyze</p>
+        <p className="text-xs text-stone-400 mt-1">Issues will appear here as citizens report them.</p>
+      </div>
+    );
   }
 
   if (loading) {

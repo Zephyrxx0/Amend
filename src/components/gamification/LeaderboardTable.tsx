@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Trophy } from "lucide-react";
 import { BadgeIcon } from "./BadgeIcon";
 import type { LeaderboardEntry } from "@/types";
 
@@ -130,8 +131,14 @@ export function LeaderboardTable({
           ))
         ) : (
           <TableRow>
-            <TableCell colSpan={4} className="text-center text-stone-400 py-12 text-sm">
-              No data yet
+            <TableCell colSpan={4} className="text-center py-12">
+              <div className="flex flex-col items-center gap-2">
+                <Trophy className="h-8 w-8 text-amber-400" />
+                <p className="text-sm font-semibold text-stone-700">Be the first to contribute!</p>
+                <p className="text-xs text-stone-500">
+                  Report an issue to appear here.
+                </p>
+              </div>
             </TableCell>
           </TableRow>
         )}

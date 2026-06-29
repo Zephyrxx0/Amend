@@ -1,6 +1,7 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
+import { CheckCircle2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -71,10 +72,11 @@ export function RepairerQueueTable({ data, isLoading, error, onRetry }: Repairer
         ) : !data || data.length === 0 ? (
           <TableRow>
             <TableCell colSpan={6} className="text-center py-12">
-              <p className="text-sm font-semibold text-stone-700">No issues to repair</p>
-              <p className="text-xs text-stone-500 mt-1">
-                All reported issues have been claimed or resolved.
-              </p>
+              <div className="flex flex-col items-center gap-2">
+                <CheckCircle2 className="h-8 w-8 text-green-500" />
+                <p className="text-sm font-semibold text-stone-700">No issues need attention — great work!</p>
+                <p className="text-xs text-stone-500">All reported issues have been claimed or resolved.</p>
+              </div>
             </TableCell>
           </TableRow>
         ) : (
