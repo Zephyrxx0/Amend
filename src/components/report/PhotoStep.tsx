@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import imageCompression from "browser-image-compression";
-import { Camera, Image, MapPin, RotateCcw } from "lucide-react";
+import { Camera, ImageIcon, MapPin, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGeolocation } from "@/hooks/useGeolocation";
 
@@ -139,7 +139,7 @@ export function PhotoStep({
             className="flex-1 text-stone-600"
             disabled={compressing}
           >
-            <Image className="h-4 w-4 mr-2" />
+            <ImageIcon className="h-4 w-4 mr-2" />
             Choose from gallery
           </Button>
         </div>

@@ -4,6 +4,7 @@ allowBuilds:
   prisma: true
   unrs-resolver: true
   esbuild: true
-  '@google/genai': set this to true or false
-  protobufjs: set this to true or false
-  '@firebase/util': set this to true or false
+  '@google/genai': true
+  protobufjs: true
+  '@firebase/util': true
+  sharp: true

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Sheet,
   SheetContent,
@@ -47,14 +47,20 @@ export function ReportFlow({
   const [transitioning, setTransitioning] = useState(false);
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
 
+  const mapCenterRef = useRef(mapCenter);
+  mapCenterRef.current = mapCenter;
+  const photoPreviewRef = useRef(photoPreview);
+  photoPreviewRef.current = photoPreview;
+
   useEffect(() => {
     if (open) {
       setStep("photo");
       setPhotoFile(null);
-      if (photoPreview) URL.revokeObjectURL(photoPreview);
+      const preview = photoPreviewRef.current;
+      if (preview) URL.revokeObjectURL(preview);
       setPhotoPreview(null);
-      setLat(mapCenter.lat);
-      setLng(mapCenter.lng);
+      setLat(mapCenterRef.current.lat);
+      setLng(mapCenterRef.current.lng);
       setAiResult(null);
     }
   }, [open]);

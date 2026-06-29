@@ -10,16 +10,6 @@
     "test": "vitest run",
     "test:watch": "vitest"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@google/genai",
-      "protobufjs",
-      "sharp"
-    ]
-  },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
     "@deck.gl/aggregation-layers": "9.3.5",

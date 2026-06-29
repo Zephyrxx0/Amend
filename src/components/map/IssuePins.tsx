@@ -14,6 +14,7 @@ import { OverdueBadge } from "./OverdueBadge";
 import type { IssueWithUpvotes } from "@/types";
 import type { IssueStatus } from "@prisma/client";
 import { formatDistanceToNow } from "date-fns";
+import NextImage from "next/image";
 
 const ACCURACY_THRESHOLD = 500;
 
@@ -129,11 +130,15 @@ export function IssuePins({
             <p className="text-sm font-semibold leading-snug mb-1">{selectedIssue.title}</p>
 
             {selectedIssue.photoUrl && (
-              <img
-                src={selectedIssue.photoUrl}
-                alt={selectedIssue.title}
-                className="w-full rounded-md object-cover aspect-video mb-2"
-              />
+              <div className="relative w-full aspect-video rounded-md overflow-hidden mb-2">
+                <NextImage
+                  src={selectedIssue.photoUrl}
+                  alt={selectedIssue.title}
+                  fill
+                  className="object-cover"
+                  sizes="360px"
+                />
+              </div>
             )}
 
             <p className="text-xs text-stone-500 mb-2">

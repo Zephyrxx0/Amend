@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import imageCompression from "browser-image-compression";
-import { Camera, Image, RotateCcw, Loader2 } from "lucide-react";
+import { Camera, ImageIcon, RotateCcw, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { CheckCircle, AlertTriangle } from "lucide-react";
 import {
@@ -233,7 +233,7 @@ export function ResolveSheet({
                     onClick={() => galleryRef.current?.click()}
                     disabled={compressing}
                   >
-                    <Image className="h-4 w-4 mr-2" />
+                    <ImageIcon className="h-4 w-4 mr-2" />
                     Choose from gallery
                   </Button>
                 </div>
