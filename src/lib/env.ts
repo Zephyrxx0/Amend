@@ -9,9 +9,9 @@ export const env = createEnv({
     GEMINI_API_KEY: z.string().min(1),
     FIREBASE_SERVICE_ACCOUNT_KEY: z.string().min(1),
     RESEND_API_KEY: z.string().min(1),
-    NEXT_PUBLIC_APP_URL: z.string().url(),
   },
   client: {
+    NEXT_PUBLIC_APP_URL: z.string().url(),
     NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: z.string().min(1),
     NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
     NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID: z.string().min(1),
