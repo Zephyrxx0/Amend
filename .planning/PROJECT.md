@@ -1,5 +1,16 @@
 # Amend
 
+## Current Milestone: v2.0 CleanAir & Clear Streets
+
+**Goal:** Fuse satellite fire data (NASA FIRMS), live sensor readings (Google Air Quality API), and citizen reports into a single intelligence layer to compute a Pollution Severity Score and direct municipal resources.
+
+**Target features:**
+- NASA FIRMS satellite fire detection integration
+- Google Air Quality API (real-time AQI, 96h forecasts, heatmap tiles)
+- Pollution Severity Score (PSS) and municipal alert triggers
+- Desktop-first Municipal Operations Dashboard (split-pane layout)
+- Enhanced AI integration (Zone Risk Summary, 24h Forecast Narrative, Deployment Recommendations)
+
 ## What This Is
 
 A hyperlocal civic issue tracker where citizens report problems with photos, AI categorizes and verifies them, the community upvotes to validate, and repairers resolve them — all surfaced through a living city heatmap showing civic health in real time.

@@ -15,7 +15,13 @@
 | 4 | SLA + Gamification | Time pressure and engagement mechanics | SLA-01,02,03, GAME-01,02,03,04,05 | 4 |
 | 5 | Dashboards + AI Features | Role-specific views, insights, letters, notifications | AUTH-04, AI-04,05, DASH-01,02,03,04, NOTF-01,02 | 5 |
 | 6 | Polish + Deploy | Production-ready, demo-rehearsed, deployed | INFR-01 | 3 |
-
+| 7 | Fix missing config, broken auth, and security issues | Fix all missing/broken configuration, broken authentication, and security issues | AUTH-01,02,03, INFR-01,04 | 4 |
+| 8 | Data Pipeline & Sensor Integration | Google Air Quality API, NASA FIRMS, Cron jobs | DATA-01, DATA-02, DATA-03 | 3 |
+| 9 | Fused Map & Visualization | Heatmap tiles, Satellite markers, Layer toggles, Zone summary | MAP-10, MAP-11, MAP-12, MAP-13 | 4 |
+| 10 | Pollution Severity Score & Triggers | PSS computation, Municipal alert triggers | DATA-04, MUNI-05 | 2 |
+| 11 | Municipal Operations Dashboard | Desktop layout, Live Alerts, Zone Analytics, Resource Deployment | MUNI-01, MUNI-02, MUNI-03, MUNI-04 | 4 |
+| 12 | AI Forecasts & Intelligence | Zone Risk Summary, 24h Forecast, Deployment Recommendations | AI-10, AI-11, AI-12 | 3 |
+| 13 | Advanced Notifications & Push | Web Push API, Spike alerts, SLA alerts | NOTF-10, NOTF-11, NOTF-12 | 3 |
 ---
 
 ## Phase 1: Foundation + Map Core
@@ -250,3 +256,48 @@ Plans:
 ---
 *Roadmap created: 2026-06-25*
 *Last updated: 2026-06-25 after initial creation*
+
+## Phase 8: Data Pipeline & Sensor Integration
+
+**Goal:** Set up external data fetching and background jobs for real-time sensor and satellite data.
+
+**Requirements:** DATA-01, DATA-02, DATA-03
+**Depends on:** Phase 7
+
+## Phase 9: Fused Map & Visualization
+
+**Goal:** Render the new Google AQI and NASA FIRMS layers on the map, with layer toggles and a detailed zone summary panel.
+
+**Requirements:** MAP-10, MAP-11, MAP-12, MAP-13
+**Depends on:** Phase 8
+
+## Phase 10: Pollution Severity Score & Triggers
+
+**Goal:** Implement the PSS algorithm that fuses the 3 data signals and automatically triggers municipal alerts.
+
+**Requirements:** DATA-04, MUNI-05
+**Depends on:** Phase 9
+
+## Phase 11: Municipal Operations Dashboard
+
+**Goal:** Build the desktop-first split-pane dashboard for municipal operators, including Live Alerts, Zone Analytics, and Resource Deployment.
+
+**Requirements:** MUNI-01, MUNI-02, MUNI-03, MUNI-04
+**Depends on:** Phase 10
+
+## Phase 12: AI Forecasts & Intelligence
+
+**Goal:** Integrate Gemini Pro and Flash for advanced AI forecasting and resource deployment recommendations.
+
+**Requirements:** AI-10, AI-11, AI-12
+**Depends on:** Phase 11
+
+## Phase 13: Advanced Notifications & Push
+
+**Goal:** Implement Web Push API for browser notifications and configure email alerts for air quality spikes and SLA breaches.
+
+**Requirements:** NOTF-10, NOTF-11, NOTF-12
+**Depends on:** Phase 11
+
+---
+*Roadmap updated for Milestone 2.0*

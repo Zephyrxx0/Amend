@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: completed
-last_updated: "2026-06-29T20:26:20.870Z"
+milestone: v2.0
+milestone_name: CleanAir & Clear Streets
+status: active
+last_updated: "2026-07-07T00:00:00.000Z"
 progress:
-  total_phases: 7
-  completed_phases: 7
-  total_plans: 32
-  completed_plans: 32
-  percent: 100
+  total_phases: 6
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # State: Amend
@@ -23,24 +23,24 @@ See: .planning/PROJECT.md (updated 2026-06-25)
 
 ## Current Phase
 
-**Phase:** 7 — Fix missing config, broken auth, and security issues
-**Status:** Phase 07 complete
-**Goal:** Fix all missing/broken configuration, broken authentication, and security issues.
-**Resume file:** .planning/phases/07-fix-missing-config-broken-auth-and-security-issues/07-CONTEXT.md
+**Phase:** Not started (defining requirements)
+**Plan:** —
+**Status:** Defining requirements
+**Last activity:** Today — Milestone v2.0 started
 
 ## Progress
 
 | Phase | Status | Started | Completed |
 |-------|--------|---------|-----------|
-| 1. Foundation + Map Core | Context Captured | 2026-06-27 | — |
-| 2. AI + Issue Reporting | Context Captured | 2026-06-29 | — |
-| 3. Verification + Status Lifecycle | Context Captured | 2026-06-29 | — |
-| 4. SLA + Gamification | Context Captured | 2026-06-29 | — |
-| 5. Dashboards + AI Features | Context Captured | 2026-06-29 | — |
-| 6. Polish + Deploy | Context Captured | 2026-06-29 | — |
-| 7. Fix missing config, broken auth, and security issues | Complete | 2026-06-30 | 2026-07-07 |
+| 8. Data Pipeline & Sensor Integration | Not Started | — | — |
+| 9. Fused Map & Visualization | Not Started | — | — |
+| 10. Pollution Severity Score & Triggers | Not Started | — | — |
+| 11. Municipal Operations Dashboard | Not Started | — | — |
+| 12. AI Forecasts & Intelligence | Not Started | — | — |
+| 13. Advanced Notifications & Push | Not Started | — | — |
 
-## Decisions Log
+## Past Milestone Progress (v1.0)
+
 
 | Date | Decision | Context |
 |------|----------|---------|

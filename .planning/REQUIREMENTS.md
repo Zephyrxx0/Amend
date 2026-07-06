@@ -93,22 +93,40 @@
 
 ## v2 Requirements
 
-### Real-time Updates
+### Data Pipeline & External APIs
 
-- **RT-01**: Live map pin updates via Supabase Realtime subscriptions
-- **RT-02**: Dashboard auto-refreshes when issues change status
+- [ ] **DATA-01**: Google Air Quality API integration (real-time AQI per zone, cached 30m)
+- [ ] **DATA-02**: NASA FIRMS integration (fetch fire/hotspot detections every 3h)
+- [ ] **DATA-03**: Background cron jobs for data refreshing (Vercel Cron)
+- [ ] **DATA-04**: Pollution Severity Score (PSS) computation algorithm
 
-### Enhanced Reporting
+### Map & Visualization (Enhanced)
 
-- **ENH-01**: PDF export for complaint letters
-- **ENH-02**: Anonymous reporting option (pseudonymous display name)
-- **ENH-03**: PWA manifest for mobile home screen install
+- [ ] **MAP-10**: Render Google AQI heatmap tiles as the base layer
+- [ ] **MAP-11**: Render NASA FIRMS satellite hotspots as interactive pulsing markers
+- [ ] **MAP-12**: Map layer toggles (Sensor / Satellite / Citizen)
+- [ ] **MAP-13**: Zone click opens detailed zone summary panel
 
-### Advanced Admin
+### Municipal Operations Dashboard
 
-- **ADM-01**: Seasonal/monsoon predictor in AI Insights
-- **ADM-02**: CSV export of all open issues by zone
-- **ADM-03**: Spam moderation tools (flag/remove reports)
+- [ ] **MUNI-01**: Desktop-first split-pane layout (60% Map / 40% Data Panel)
+- [ ] **MUNI-02**: Live Alerts tab with incoming/acknowledged/deploying/resolved workflow
+- [ ] **MUNI-03**: Zone Analytics tab with 24h AQI chart and citizen report timeline
+- [ ] **MUNI-04**: Resource Deployment tab for logging and tracking deployments
+- [ ] **MUNI-05**: Auto-trigger Municipal Alerts when PSS > 65 with multi-signal validation
+
+### Enhanced AI Features
+
+- [ ] **AI-10**: Gemini Pro generates Zone Risk Summary from fused data signals
+- [ ] **AI-11**: Gemini Pro generates 24h AQI Forecast Narrative for operators
+- [ ] **AI-12**: Gemini Flash suggests Resource Deployment Recommendations based on alerts
+
+### Notification System
+
+- [ ] **NOTF-10**: Web Push API integration for browser notifications
+- [ ] **NOTF-11**: Air quality spike alerts sent to users with saved locations in affected zones
+- [ ] **NOTF-12**: SLA breach and new municipal alert trigger notifications
+
 
 ## Out of Scope
 
