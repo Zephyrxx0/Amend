@@ -5,7 +5,6 @@
 /.pnp
 .pnp.js
 .yarn/install-state.gz
-
 # testing
 /coverage
 
@@ -19,6 +18,8 @@
 # misc
 .DS_Store
 *.pem
+*.md
+.ignore
 
 # debug
 npm-debug.log*
@@ -36,3 +37,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 gfg-labs-0038ec9ca01b.json
+
+
+#agents
+.agent/
+.agents/
+

@@ -23,10 +23,10 @@ See: .planning/PROJECT.md (updated 2026-06-25)
 
 ## Current Phase
 
-**Phase:** 6 — Polish + Deploy
-**Status:** Phase 06 complete
-**Goal:** Production deploy, seed data for all roles, demo flow rehearsed, error/loading states polished.
-**Resume file:** .planning/phases/06-polish-deploy/06-CONTEXT.md
+**Phase:** 7 — Fix missing config, broken auth, and security issues
+**Status:** Phase 07 complete
+**Goal:** Fix all missing/broken configuration, broken authentication, and security issues.
+**Resume file:** .planning/phases/07-fix-missing-config-broken-auth-and-security-issues/07-CONTEXT.md
 
 ## Progress
 
@@ -38,7 +38,7 @@ See: .planning/PROJECT.md (updated 2026-06-25)
 | 4. SLA + Gamification | Context Captured | 2026-06-29 | — |
 | 5. Dashboards + AI Features | Context Captured | 2026-06-29 | — |
 | 6. Polish + Deploy | Context Captured | 2026-06-29 | — |
-| 7. Fix missing config, broken auth, and security issues | Not started | — | — |
+| 7. Fix missing config, broken auth, and security issues | Complete | 2026-06-30 | 2026-07-07 |
 
 ## Decisions Log
 

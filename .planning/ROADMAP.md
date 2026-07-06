@@ -242,10 +242,10 @@ All requirements have exactly one owning phase.
 
 Plans:
 
-- [ ] 07-01-PLAN.md — Config foundation: env vars required, test scaffold, prisma db push + seed (INFR-04)
-- [ ] 07-02-PLAN.md — Auth hardening: middleware gating, session cookie hardening, server-side identity (AUTH-01, AUTH-02, AUTH-03)
-- [ ] 07-03-PLAN.md — Security hardening: security headers, rate limiting, input validation, log sanitization (INFR-01, INFR-04)
-- [ ] 07-04-PLAN.md — Lint fixes + cleanup: fix all lint errors, delete Firebase JSON, clean build (INFR-01)
+- [x] 07-01-PLAN.md — Config foundation: env vars required, test scaffold, prisma db push + seed (INFR-04)
+- [x] 07-02-PLAN.md — Auth hardening: middleware gating, session cookie hardening, server-side identity (AUTH-01, AUTH-02, AUTH-03)
+- [x] 07-03-PLAN.md — Security hardening: security headers, rate limiting, input validation, log sanitization (INFR-01, INFR-04)
+- [x] 07-04-PLAN.md — Lint fixes + cleanup: fix all lint errors, delete Firebase JSON, clean build (INFR-01)
 
 ---
 *Roadmap created: 2026-06-25*
