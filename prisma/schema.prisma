@@ -192,3 +192,37 @@ model UserBadge {
 
   @@unique([userId, badgeId])
 }
+
+model Zone {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  lat       Float
+  lng       Float
+  radius    Float    // in meters
+  createdAt DateTime @default(now())
+
+  readings  AirQualityReading[]
+  hotspots  FireHotspot[]
+}
+
+model AirQualityReading {
+  id        String   @id @default(cuid())
+  zoneId    String
+  aqi       Int
+  createdAt DateTime @default(now())
+  
+  zone      Zone     @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  @@index([zoneId, createdAt])
+}
+
+model FireHotspot {
+  id        String   @id @default(cuid())
+  zoneId    String
+  lat       Float
+  lng       Float
+  intensity Float?
+  createdAt DateTime @default(now())
+  
+  zone      Zone     @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  @@index([zoneId, createdAt])
+}
