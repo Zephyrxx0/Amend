@@ -276,6 +276,8 @@ export interface ActiveAlert {
   createdAt: Date;
   resolvedAt: Date | null;
   zone: { name: string };
+  recommendation?: DeploymentRecommendationResult | null;
+  recommendationGeneratedAt?: string | null;
 }
 
 export interface DeploymentWithAlert {
@@ -305,5 +307,27 @@ export interface ReportTimelinePoint {
 export interface ZoneAnalyticsResponse {
   aqiReadings: AqiDataPoint[];
   reportTimeline: ReportTimelinePoint[];
+}
+
+// ─── Phase 12: AI Forecasts types ──────────────────────────────
+
+export interface ZoneRiskSummaryResult {
+  summary: string;
+  dominantSignal: "aqi" | "firms" | "citizen";
+  operationalNote: string;
+}
+
+export interface ForecastNarrativeResult {
+  summary: string;
+  peakHour: string;
+  peakAQI: number;
+  trend: "improving" | "stable" | "worsening";
+  notablePeriods: Array<{ period: string; aqi: number; description: string }>;
+}
+
+export interface DeploymentRecommendationResult {
+  resourceType: string;
+  rationale: string;
+  estimatedPriority: "high" | "medium";
 }
 

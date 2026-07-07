@@ -324,3 +324,218 @@ export async function generateInsights(snapshot: import("@/types").InsightSnapsh
   if (validated.success) return validated.data;
   throw new Error("AI insights generation produced invalid output");
 }
+
+// ─── Phase 12: AI Forecasts (Zone Risk, Narrative, Deployment) ────────────────
+
+export const ZoneRiskSummarySchema = z.object({
+  summary: z.string().max(300),
+  dominantSignal: z.enum(["aqi", "firms", "citizen"]),
+  operationalNote: z.string().max(200),
+});
+
+export type ZoneRiskSummary = z.infer<typeof ZoneRiskSummarySchema>;
+
+export const FALLBACK_RISK_SUMMARY: ZoneRiskSummary = {
+  summary: "Risk summary unavailable.",
+  dominantSignal: "citizen",
+  operationalNote: "",
+};
+
+export async function generateZoneRiskSummary(
+  pssBreakdown: import("@/types").PssBreakdown,
+  pssScore: number,
+  zoneName: string
+): Promise<ZoneRiskSummary> {
+  try {
+    const result = await withRetry(() =>
+      ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        config: {
+          responseMimeType: "application/json",
+          responseJsonSchema: {
+            type: Type.OBJECT,
+            properties: {
+              summary: { type: Type.STRING },
+              dominantSignal: { type: Type.STRING },
+              operationalNote: { type: Type.STRING },
+            },
+            propertyOrdering: ["summary", "dominantSignal", "operationalNote"],
+            required: ["summary", "dominantSignal", "operationalNote"],
+          },
+          systemInstruction:
+            "You are a civic risk analyst for Mumbai, analyze PSS breakdown for zone, identify dominant risk driver, provide 1-2 sentence brief advisory with operational note. Emphasize diagnostic style per D-02: identify WHICH signal drives the risk.",
+          temperature: 0.2,
+          maxOutputTokens: 300,
+        },
+        contents: [
+          {
+            parts: [
+              {
+                text: JSON.stringify({
+                  zoneName,
+                  pssScore,
+                  citizen: pssBreakdown.citizen,
+                  aqi: pssBreakdown.aqi,
+                  firms: pssBreakdown.firms,
+                }),
+              },
+            ],
+          },
+        ],
+      })
+    );
+    const text = result.text ?? "";
+    const parsed = JSON.parse(stripCodeFences(text));
+    const validated = ZoneRiskSummarySchema.safeParse(parsed);
+    if (validated.success) return validated.data;
+    logError("[ai.service] generateZoneRiskSummary Zod failed:", validated.error.issues);
+    return FALLBACK_RISK_SUMMARY;
+  } catch (err) {
+    logError("[ai.service] generateZoneRiskSummary failed:", err);
+    return FALLBACK_RISK_SUMMARY;
+  }
+}
+
+export const ForecastNarrativeSchema = z.object({
+  summary: z.string(),
+  peakHour: z.string(),
+  peakAQI: z.number(),
+  trend: z.enum(["improving", "stable", "worsening"]),
+  notablePeriods: z.array(
+    z.object({
+      period: z.string(),
+      aqi: z.number(),
+      description: z.string(),
+    })
+  ),
+});
+
+export type ForecastNarrative = z.infer<typeof ForecastNarrativeSchema>;
+
+export const FALLBACK_NARRATIVE: ForecastNarrative = {
+  summary: "Forecast narrative unavailable.",
+  peakHour: "",
+  peakAQI: 0,
+  trend: "stable",
+  notablePeriods: [],
+};
+
+export async function generateForecastNarrative(
+  zoneName: string,
+  aqiReadings: Array<{ date: Date | string; value: number }>
+): Promise<ForecastNarrative> {
+  try {
+    const result = await withRetry(() =>
+      ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        config: {
+          responseMimeType: "application/json",
+          responseJsonSchema: {
+            type: Type.OBJECT,
+            properties: {
+              summary: { type: Type.STRING },
+              peakHour: { type: Type.STRING },
+              peakAQI: { type: Type.NUMBER },
+              trend: { type: Type.STRING },
+              notablePeriods: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    period: { type: Type.STRING },
+                    aqi: { type: Type.NUMBER },
+                    description: { type: Type.STRING },
+                  },
+                  required: ["period", "aqi", "description"],
+                },
+              },
+            },
+            propertyOrdering: ["summary", "peakHour", "peakAQI", "trend", "notablePeriods"],
+            required: ["summary", "peakHour", "peakAQI", "trend", "notablePeriods"],
+          },
+          systemInstruction:
+            "Describe the trend in the past 24 hours of AQI data. Do NOT predict future values. Only describe what already happened. Note significant shifts, peak hours, rapid changes only.",
+          temperature: 0.2,
+          maxOutputTokens: 500,
+        },
+        contents: [
+          {
+            parts: [
+              {
+                text: JSON.stringify({ zoneName, aqiReadings }),
+              },
+            ],
+          },
+        ],
+      })
+    );
+    const text = result.text ?? "";
+    const parsed = JSON.parse(stripCodeFences(text));
+    const validated = ForecastNarrativeSchema.safeParse(parsed);
+    if (validated.success) return validated.data;
+    logError("[ai.service] generateForecastNarrative Zod failed:", validated.error.issues);
+    return FALLBACK_NARRATIVE;
+  } catch (err) {
+    logError("[ai.service] generateForecastNarrative failed:", err);
+    return FALLBACK_NARRATIVE;
+  }
+}
+
+export const DeploymentRecommendationSchema = z.object({
+  resourceType: z.string(),
+  rationale: z.string().max(500),
+  estimatedPriority: z.enum(["high", "medium"]),
+});
+
+export type DeploymentRecommendation = z.infer<typeof DeploymentRecommendationSchema>;
+
+export const FALLBACK_RECOMMENDATION: DeploymentRecommendation = {
+  resourceType: "",
+  rationale: "Recommendation unavailable.",
+  estimatedPriority: "medium",
+};
+
+export async function generateDeploymentRecommendation(context: {
+  zoneName: string;
+  pssAtTrigger: number;
+  signals: { aqi: number; hotspotCount: number; openIssues: number };
+  currentAQI: number;
+  hotspotCount: number;
+  openIssueCount: number;
+}): Promise<DeploymentRecommendation> {
+  try {
+    const result = await withRetry(() =>
+      ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        config: {
+          responseMimeType: "application/json",
+          responseJsonSchema: {
+            type: Type.OBJECT,
+            properties: {
+              resourceType: { type: Type.STRING },
+              rationale: { type: Type.STRING },
+              estimatedPriority: { type: Type.STRING },
+            },
+            propertyOrdering: ["resourceType", "rationale", "estimatedPriority"],
+            required: ["resourceType", "rationale", "estimatedPriority"],
+          },
+          systemInstruction:
+            "Analyze alert context for a Mumbai zone and recommend ONE resource type. Output must be suggestion only. Include alert details, elevated signals, zone snapshot context.",
+          temperature: 0.2,
+          maxOutputTokens: 500,
+        },
+        contents: [{ parts: [{ text: JSON.stringify(context) }] }],
+      })
+    );
+    const text = result.text ?? "";
+    const parsed = JSON.parse(stripCodeFences(text));
+    const validated = DeploymentRecommendationSchema.safeParse(parsed);
+    if (validated.success) return validated.data;
+    logError("[ai.service] generateDeploymentRecommendation Zod failed:", validated.error.issues);
+    return FALLBACK_RECOMMENDATION;
+  } catch (err) {
+    logError("[ai.service] generateDeploymentRecommendation failed:", err);
+    return FALLBACK_RECOMMENDATION;
+  }
+}
+

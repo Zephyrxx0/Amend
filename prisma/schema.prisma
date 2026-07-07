@@ -242,10 +242,12 @@ model MunicipalAlert {
   zoneId       String
   pssAtTrigger Float
   status       AlertStatus @default(TRIGGERED)
-  createdAt    DateTime    @default(now())
-  resolvedAt   DateTime?
+  createdAt                 DateTime    @default(now())
+  resolvedAt                DateTime?
+  recommendation            Json?
+  recommendationGeneratedAt DateTime?
   
-  zone         Zone        @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  zone                      Zone        @relation(fields: [zoneId], references: [id], onDelete: Cascade)
   @@index([zoneId, createdAt])
   @@index([status])
 
