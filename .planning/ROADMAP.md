@@ -278,10 +278,13 @@ Plans:
 **Requirements:** DATA-04, MUNI-05
 **Depends on:** Phase 9
 
-**Plans:** 2 plans
-Plans:
+**Plans:** 2 plansPlans:
+**Wave 1**
 
 - [ ] 10-01-PLAN.md — Schema + Types: MunicipalAlert model, AlertStatus enum, PSS TypeScript types, db push (DATA-04, MUNI-05)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 10-02-PLAN.md — PSS Service + Integration: computePss, checkAndTriggerAlert, cron inline triggers, API endpoint, unit tests (DATA-04, MUNI-05)
 
 ## Phase 11: Municipal Operations Dashboard
