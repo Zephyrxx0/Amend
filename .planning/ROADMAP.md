@@ -327,5 +327,17 @@ Plans:
 **Requirements:** NOTF-10, NOTF-11, NOTF-12
 **Depends on:** Phase 11
 
+**Plans:** 4 plans
+
+**Wave 1**
+- [ ] 13-01-PLAN.md — Schema + Foundation: PushSubscription, FollowedZone models, types, constants, env vars, test scaffold, DB push (NOTF-10, NOTF-11, NOTF-12)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 13-02-PLAN.md — Push Service + Server Actions: web-push, sw.js, notification.service, email extension, AQI email template, API route, Server Actions, hooks (NOTF-10)
+
+**Wave 3** *(blocked on Wave 2 completion, plans run in parallel)*
+- [ ] 13-03-PLAN.md — Trigger Integration: SLA cron endpoint, AQI spike detection, PSS push hook (NOTF-11, NOTF-12)
+- [ ] 13-04-PLAN.md — UI: FollowZoneButton, PushManager, ZoneSummarySheet follow section, UserMenu notification dialog (NOTF-10, NOTF-11)
+
 ---
 *Roadmap updated for Milestone 2.0*
