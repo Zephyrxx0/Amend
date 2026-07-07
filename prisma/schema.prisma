@@ -85,14 +85,16 @@ model User {
   xp            Int       @default(0)
   createdAt     DateTime  @default(now())
 
-  accounts      Account[]
-  sessions      Session[]
-  issues        Issue[]         @relation("ReportedBy")
-  claimedIssues Issue[]         @relation("ClaimedBy")
-  upvotes       Upvote[]
-  statusChanges StatusHistory[]
-  xpHistory     XPHistory[]
-  userBadges    UserBadge[]
+  accounts          Account[]
+  sessions          Session[]
+  issues            Issue[]            @relation("ReportedBy")
+  claimedIssues     Issue[]            @relation("ClaimedBy")
+  upvotes           Upvote[]
+  statusChanges     StatusHistory[]
+  xpHistory         XPHistory[]
+  userBadges        UserBadge[]
+  pushSubscriptions PushSubscription[]
+  followedZones     FollowedZone[]
 }
 
 model Category {
@@ -234,12 +236,13 @@ model Zone {
   name      String   @unique
   lat       Float
   lng       Float
-  radius    Float    // in meters
+  radius    Float // in meters
   createdAt DateTime @default(now())
 
-  readings  AirQualityReading[]
-  hotspots  FireHotspot[]
-  alerts    MunicipalAlert[]
+  readings      AirQualityReading[]
+  hotspots      FireHotspot[]
+  alerts        MunicipalAlert[]
+  followedZones FollowedZone[]
 }
 
 model AirQualityReading {
@@ -247,8 +250,9 @@ model AirQualityReading {
   zoneId    String
   aqi       Int
   createdAt DateTime @default(now())
-  
-  zone      Zone     @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+
+  zone Zone @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+
   @@index([zoneId, createdAt])
 }
 
@@ -259,26 +263,28 @@ model FireHotspot {
   lng       Float
   intensity Float?
   createdAt DateTime @default(now())
-  
-  zone      Zone     @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+
+  zone Zone @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+
   @@index([zoneId, createdAt])
 }
 
 model MunicipalAlert {
-  id           String      @id @default(cuid())
-  zoneId       String
-  pssAtTrigger Float
-  status       AlertStatus @default(TRIGGERED)
+  id                        String      @id @default(cuid())
+  zoneId                    String
+  pssAtTrigger              Float
+  status                    AlertStatus @default(TRIGGERED)
   createdAt                 DateTime    @default(now())
   resolvedAt                DateTime?
   recommendation            Json?
   recommendationGeneratedAt DateTime?
-  
-  zone                      Zone        @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+
+  zone Zone @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+
+  deployments ResourceDeployment[]
+
   @@index([zoneId, createdAt])
   @@index([status])
-
-  deployments  ResourceDeployment[]
 }
 
 enum DeploymentStatus {

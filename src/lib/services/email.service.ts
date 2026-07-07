@@ -5,6 +5,7 @@ import { Resend } from "resend";
 import { render } from "react-email";
 import { StatusChangeEmail } from "@/emails/StatusChangeEmail";
 import { ResolvedRepairerEmail } from "@/emails/ResolvedRepairerEmail";
+import { AQISpikeEmail } from "@/emails/AQISpikeEmail";
 
 const resend = new Resend(process.env.RESEND_API_KEY!);
 const FROM = "Amend <onboarding@resend.dev>";
@@ -68,5 +69,38 @@ export async function sendResolvedRepairerEmail(params: ResolvedRepairerParams):
     });
   } catch (error) {
     logError("[email.service] sendResolvedRepairerEmail failed:", error);
+  }
+}
+
+export interface AQISpikeParams {
+  toEmail: string;
+  userName: string;
+  zoneName: string;
+  aqi: number;
+  category: string;
+  mapUrl: string;
+}
+
+/** Send AQI spike alert to a follower. Non-blocking — never throws. */
+export async function sendAQISpikeEmail(params: AQISpikeParams): Promise<void> {
+  try {
+    const html = await render(
+      AQISpikeEmail({
+        userName: params.userName,
+        zoneName: params.zoneName,
+        aqi: params.aqi,
+        category: params.category,
+        mapUrl: params.mapUrl,
+      })
+    );
+
+    await resend.emails.send({
+      from: FROM,
+      to: params.toEmail,
+      subject: `AQI Alert: ${params.zoneName} — ${params.aqi} ${params.category}`,
+      html,
+    });
+  } catch (error) {
+    logError("[email.service] sendAQISpikeEmail failed:", error);
   }
 }

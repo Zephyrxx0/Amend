@@ -58,3 +58,21 @@ export const MUMBAI_ZONES = [
   "Worli",
   "Borivali",
 ] as const;
+
+// ─── Phase 13: AQI Spike Detection ────────────────────────────
+
+/** EPA AQI threshold: spike fires when AQI crosses this value from below */
+export const AQI_SPIKE_THRESHOLD = 100;
+
+/** AQI spike cooldown in hours — prevents oscillation spam per zone */
+export const AQI_SPIKE_COOLDOWN_HOURS = 6;
+
+/** EPA AQI category labels for notification body */
+export function aqiCategory(aqi: number): string {
+  if (aqi <= 50) return "Good";
+  if (aqi <= 100) return "Moderate";
+  if (aqi <= 150) return "Unhealthy for Sensitive Groups";
+  if (aqi <= 200) return "Unhealthy";
+  if (aqi <= 300) return "Very Unhealthy";
+  return "Hazardous";
+}

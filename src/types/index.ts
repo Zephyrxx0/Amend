@@ -22,6 +22,7 @@ export interface Issue {
   createdAt: Date;
   resolvedAt?: Date | null;
   slaDeadline?: Date | null;
+  slaNotifiedAt?: Date | null;
   // Phase 3
   claimedById?: string | null;
   claimedAt?: Date | null;
@@ -331,3 +332,19 @@ export interface DeploymentRecommendationResult {
   estimatedPriority: "high" | "medium";
 }
 
+// ─── Phase 13: Notifications types ────────────────────────────
+
+export interface PushSubscriptionData {
+  id: string;
+  userId: string;
+  endpoint: string;
+  userAgent: string | null;
+  createdAt: Date;
+}
+
+export interface FollowedZoneData {
+  userId: string;
+  zoneId: string;
+  createdAt: Date;
+  zone?: { id: string; name: string; lat: number; lng: number };
+}
