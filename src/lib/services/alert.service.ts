@@ -12,7 +12,15 @@ export async function getActiveAlerts(zoneId?: string | null): Promise<ActiveAle
         status: { not: 'RESOLVED' as AlertStatus },
         ...(zoneId ? { zoneId } : {}),
       },
-      include: {
+      select: {
+        id: true,
+        zoneId: true,
+        pssAtTrigger: true,
+        status: true,
+        createdAt: true,
+        resolvedAt: true,
+        recommendation: true,
+        recommendationGeneratedAt: true,
         zone: { select: { name: true } },
       },
       orderBy: { createdAt: 'desc' },
