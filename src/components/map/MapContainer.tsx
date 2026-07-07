@@ -19,6 +19,7 @@ import { useFirmsData } from "@/hooks/useFirmsData";
 import { useLayerToggles } from "@/hooks/useLayerToggles";
 import { FirmsInfoWindow } from "./FirmsInfoWindow";
 import { FirmsOverlay } from "./FirmsOverlay";
+import { ZoneSummarySheet } from "./ZoneSummarySheet";
 import type { IssueWithCategory, NearbyIssue, ZoneAqiReading, FirmsHotspot } from "@/types";
 
 function MapInner() {
@@ -39,6 +40,7 @@ function MapInner() {
   const { data: firmsData } = useFirmsData();
   const { toggles, toggleLayer } = useLayerToggles();
   const [selectedHotspot, setSelectedHotspot] = useState<FirmsHotspot | null>(null);
+  const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
 
   const layers = useMemo(() => {
     const result: import("@deck.gl/core").Layer[] = [];
@@ -52,11 +54,11 @@ function MapInner() {
 
     // AQI zone circles — conditional on sensor toggle (D-01, D-09, D-10)
     if (toggles.sensor && zoneData.length > 0) {
-      result.push(buildAqiZoneLayer(zoneData));
+      result.push(buildAqiZoneLayer(zoneData, handleZoneClick));
     }
 
     return result;
-  }, [points, webgl2Ok, toggles.sensor, zoneData]);
+  }, [points, webgl2Ok, toggles.sensor, zoneData, handleZoneClick]);
 
   // Track map center for geolocation fallback (D-21)
   useEffect(() => {
@@ -67,6 +69,22 @@ function MapInner() {
     });
     return () => google.maps.event.removeListener(listener);
   }, [map]);
+
+  /**
+   * Zone circle click handler.
+   * D-14: click anywhere on zone circle fill (deck.gl pickable: true).
+   * D-15: map centers on zone before sheet opens.
+   */
+  function handleZoneClick(info: { object: ZoneAqiReading }) {
+    const zone = info.object;
+    if (!zone) return;
+
+    // D-15: Pan map to zone center
+    map?.panTo({ lat: zone.lat, lng: zone.lng });
+
+    // Set selected zone ID — opens ZoneSummarySheet
+    setSelectedZoneId(zone.zoneId);
+  }
 
   function handleIssueSubmitted(issue: IssueWithCategory) {
     map?.panTo({ lat: issue.lat, lng: issue.lng });
@@ -152,6 +170,16 @@ function MapInner() {
           issueId={resolveIssueId}
           originalPhotoUrl={resolveOriginalPhotoUrl}
           onResolved={handleResolved}
+        />
+      )}
+
+      {selectedZoneId && (
+        <ZoneSummarySheet
+          zoneId={selectedZoneId}
+          open={selectedZoneId !== null}
+          onOpenChange={(open) => {
+            if (!open) setSelectedZoneId(null);
+          }}
         />
       )}
     </div>
