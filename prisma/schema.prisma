@@ -248,4 +248,27 @@ model MunicipalAlert {
   zone         Zone        @relation(fields: [zoneId], references: [id], onDelete: Cascade)
   @@index([zoneId, createdAt])
   @@index([status])
+
+  deployments  ResourceDeployment[]
+}
+
+enum DeploymentStatus {
+  DISPATCHED
+  ON_SITE
+  COMPLETED
+}
+
+model ResourceDeployment {
+  id           String           @id @default(cuid())
+  alertId      String
+  resourceType String
+  status       DeploymentStatus @default(DISPATCHED)
+  notes        String?          @db.Text
+  dispatchedAt DateTime         @default(now())
+  completedAt  DateTime?
+
+  alert MunicipalAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+
+  @@index([alertId])
+  @@index([status])
 }

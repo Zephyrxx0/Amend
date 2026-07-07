@@ -263,3 +263,47 @@ export interface PssResult {
 }
 
 export type { AlertStatus } from '@prisma/client';
+
+// ─── Phase 11: Municipal Dashboard types ────────────────────
+
+export type { DeploymentStatus } from '@prisma/client';
+
+export interface ActiveAlert {
+  id: string;
+  zoneId: string;
+  pssAtTrigger: number;
+  status: import('@prisma/client').AlertStatus;
+  createdAt: Date;
+  resolvedAt: Date | null;
+  zone: { name: string };
+}
+
+export interface DeploymentWithAlert {
+  id: string;
+  alertId: string;
+  resourceType: string;
+  status: import('@prisma/client').DeploymentStatus;
+  notes: string | null;
+  dispatchedAt: Date;
+  completedAt: Date | null;
+  alert: {
+    zone: { name: string };
+    status: import('@prisma/client').AlertStatus;
+  };
+}
+
+export interface AqiDataPoint {
+  date: Date;
+  value: number;
+}
+
+export interface ReportTimelinePoint {
+  hour: string;
+  count: number;
+}
+
+export interface ZoneAnalyticsResponse {
+  aqiReadings: AqiDataPoint[];
+  reportTimeline: ReportTimelinePoint[];
+}
+
