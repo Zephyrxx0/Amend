@@ -12,9 +12,14 @@ import { ReportFlow } from "@/components/report/ReportFlow";
 import { ResolveSheet } from "./ResolveSheet";
 import { useHeatmapData } from "@/hooks/useHeatmapData";
 import { useWebGL2Detection } from "./useWebGL2Detection";
-import { buildHeatmapLayer, buildScatterplotFallback } from "./layers";
+import { buildHeatmapLayer, buildScatterplotFallback, buildAqiZoneLayer, buildFirmsMarkerLayer } from "./layers";
 import { MUMBAI_CENTER } from "@/lib/constants";
-import type { IssueWithCategory, NearbyIssue } from "@/types";
+import { useZoneData } from "@/hooks/useZoneData";
+import { useFirmsData } from "@/hooks/useFirmsData";
+import { useLayerToggles } from "@/hooks/useLayerToggles";
+import { FirmsInfoWindow } from "./FirmsInfoWindow";
+import { FirmsOverlay } from "./FirmsOverlay";
+import type { IssueWithCategory, NearbyIssue, ZoneAqiReading, FirmsHotspot } from "@/types";
 
 function MapInner() {
   const { data: points } = useHeatmapData();
@@ -30,10 +35,28 @@ function MapInner() {
   const [resolveIssueId, setResolveIssueId] = useState<string | null>(null);
   const [resolveOriginalPhotoUrl, setResolveOriginalPhotoUrl] = useState<string | null>(null);
 
-  const layers = useMemo(
-    () => (webgl2Ok ? [buildHeatmapLayer(points)] : [buildScatterplotFallback(points)]),
-    [points, webgl2Ok]
-  );
+  const { data: zoneData } = useZoneData();
+  const { data: firmsData } = useFirmsData();
+  const { toggles, toggleLayer } = useLayerToggles();
+  const [selectedHotspot, setSelectedHotspot] = useState<FirmsHotspot | null>(null);
+
+  const layers = useMemo(() => {
+    const result: import("@deck.gl/core").Layer[] = [];
+
+    // Base heatmap — always on (uses citizen reports data)
+    result.push(
+      webgl2Ok
+        ? buildHeatmapLayer(points)
+        : buildScatterplotFallback(points)
+    );
+
+    // AQI zone circles — conditional on sensor toggle (D-01, D-09, D-10)
+    if (toggles.sensor && zoneData.length > 0) {
+      result.push(buildAqiZoneLayer(zoneData));
+    }
+
+    return result;
+  }, [points, webgl2Ok, toggles.sensor, zoneData]);
 
   // Track map center for geolocation fallback (D-21)
   useEffect(() => {
@@ -75,18 +98,34 @@ function MapInner() {
         className="h-full w-full"
       >
         <DeckGlOverlay layers={layers} />
-        <Suspense fallback={null}>
-          <IssuePins
-            pulsingPinIds={nearbyIssueIds}
-            onResolveOpen={handleResolveOpen}
+        
+        <FirmsOverlay
+          data={firmsData}
+          visible={toggles.satellite}
+          onHotspotClick={(hotspot) => setSelectedHotspot(hotspot)}
+        />
+
+        {toggles.citizen && (
+          <Suspense fallback={null}>
+            <IssuePins
+              pulsingPinIds={nearbyIssueIds}
+              onResolveOpen={handleResolveOpen}
+            />
+          </Suspense>
+        )}
+
+        {selectedHotspot && (
+          <FirmsInfoWindow
+            hotspot={selectedHotspot}
+            onClose={() => setSelectedHotspot(null)}
           />
-        </Suspense>
+        )}
       </Map>
 
       <Suspense
         fallback={<div className="absolute top-4 left-4 right-16 h-12 rounded-lg bg-white/80 backdrop-blur" />}
       >
-        <FilterChips />
+        <FilterChips layerToggles={toggles} onLayerToggle={toggleLayer} />
       </Suspense>
 
       <UserMenu />
