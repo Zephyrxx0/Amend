@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/fetch-aqi",
+      "schedule": "*/30 * * * *"
+    },
+    {
+      "path": "/api/cron/fetch-firms",
+      "schedule": "0 */3 * * *"
+    }
+  ]
+}
