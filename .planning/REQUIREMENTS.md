@@ -123,9 +123,9 @@
 
 ### Notification System
 
-- [ ] **NOTF-10**: Web Push API integration for browser notifications
-- [ ] **NOTF-11**: Air quality spike alerts sent to users with saved locations in affected zones
-- [ ] **NOTF-12**: SLA breach and new municipal alert trigger notifications
+- [x] **NOTF-10**: Web Push API integration for browser notifications
+- [x] **NOTF-11**: Air quality spike alerts sent to users with saved locations in affected zones
+- [x] **NOTF-12**: SLA breach and new municipal alert trigger notifications
 
 
 ## Out of Scope
