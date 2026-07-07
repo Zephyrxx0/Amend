@@ -22,7 +22,12 @@ import { FirmsOverlay } from "./FirmsOverlay";
 import { ZoneSummarySheet } from "./ZoneSummarySheet";
 import type { IssueWithCategory, NearbyIssue, ZoneAqiReading, FirmsHotspot } from "@/types";
 
-function MapInner() {
+interface MapInnerProps {
+  onZoneClick?: (zoneId: string) => void;
+  selectedZoneId?: string | null;
+}
+
+function MapInner({ onZoneClick, selectedZoneId: _externalZoneId }: MapInnerProps = {}) {
   const { data: points } = useHeatmapData();
   const webgl2Ok = useWebGL2Detection();
   const map = useMap();
@@ -84,6 +89,9 @@ function MapInner() {
 
     // Set selected zone ID — opens ZoneSummarySheet
     setSelectedZoneId(zone.zoneId);
+
+    // External zone click callback (e.g. municipal dashboard zone context)
+    onZoneClick?.(zone.zoneId);
   }
 
   function handleIssueSubmitted(issue: IssueWithCategory) {
@@ -186,12 +194,17 @@ function MapInner() {
   );
 }
 
-export function MapContainer() {
+export interface MapContainerProps {
+  onZoneClick?: (zoneId: string) => void;
+  selectedZoneId?: string | null;
+}
+
+export function MapContainer({ onZoneClick, selectedZoneId }: MapContainerProps = {}) {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!;
 
   return (
     <APIProvider apiKey={apiKey}>
-      <MapInner />
+      <MapInner onZoneClick={onZoneClick} selectedZoneId={selectedZoneId} />
     </APIProvider>
   );
 }
