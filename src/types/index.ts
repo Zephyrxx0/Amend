@@ -241,3 +241,25 @@ export interface ZoneSummary {
   lastUpdated: string | null;
 }
 
+// ─── Phase 10: PSS & Municipal Alert types ────────────────────
+
+export interface PssBreakdown {
+  citizen: number;
+  aqi: number;
+  firms: number;
+}
+
+export interface PssSignals {
+  aqi: number;
+  hotspotCount: number;
+  openIssues: number;
+}
+
+export interface PssResult {
+  pss: number;
+  breakdown: PssBreakdown;
+  signals: PssSignals;
+  triggered: boolean;
+}
+
+export type { AlertStatus } from '@prisma/client';

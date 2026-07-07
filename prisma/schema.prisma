@@ -26,6 +26,15 @@ enum IssueStatus {
   RESOLVED
 }
 
+// ─── Phase 10: PSS & Alert types ─────────────────────
+
+enum AlertStatus {
+  TRIGGERED
+  ACKNOWLEDGED
+  DEPLOYING
+  RESOLVED
+}
+
 // ─── NextAuth v5 adapter models ───────────────────────────────────────────────
 
 model Account {
@@ -203,6 +212,7 @@ model Zone {
 
   readings  AirQualityReading[]
   hotspots  FireHotspot[]
+  alerts    MunicipalAlert[]
 }
 
 model AirQualityReading {
@@ -225,4 +235,17 @@ model FireHotspot {
   
   zone      Zone     @relation(fields: [zoneId], references: [id], onDelete: Cascade)
   @@index([zoneId, createdAt])
+}
+
+model MunicipalAlert {
+  id           String      @id @default(cuid())
+  zoneId       String
+  pssAtTrigger Float
+  status       AlertStatus @default(TRIGGERED)
+  createdAt    DateTime    @default(now())
+  resolvedAt   DateTime?
+  
+  zone         Zone        @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  @@index([zoneId, createdAt])
+  @@index([status])
 }
