@@ -18,7 +18,7 @@
 | 7 | Fix missing config, broken auth, and security issues | Fix all missing/broken configuration, broken authentication, and security issues | AUTH-01,02,03, INFR-01,04 | 4 |
 | 8 | Data Pipeline & Sensor Integration | 3/3 | Complete   | 2026-07-07 |
 | 9 | Fused Map & Visualization | Heatmap tiles, Satellite markers, Layer toggles, Zone summary | MAP-10, MAP-11, MAP-12, MAP-13 | 4 |
-| 10 | Pollution Severity Score & Triggers | PSS computation, Municipal alert triggers | DATA-04, MUNI-05 | 2 |
+| 10 | Pollution Severity Score & Triggers | PSS computation, Municipal alert triggers | DATA-04, MUNI-05 | 2 plans |
 | 11 | Municipal Operations Dashboard | Desktop layout, Live Alerts, Zone Analytics, Resource Deployment | MUNI-01, MUNI-02, MUNI-03, MUNI-04 | 4 |
 | 12 | AI Forecasts & Intelligence | Zone Risk Summary, 24h Forecast, Deployment Recommendations | AI-10, AI-11, AI-12 | 3 |
 | 13 | Advanced Notifications & Push | Web Push API, Spike alerts, SLA alerts | NOTF-10, NOTF-11, NOTF-12 | 3 |
@@ -277,6 +277,12 @@ Plans:
 
 **Requirements:** DATA-04, MUNI-05
 **Depends on:** Phase 9
+
+**Plans:** 2 plans
+Plans:
+
+- [ ] 10-01-PLAN.md — Schema + Types: MunicipalAlert model, AlertStatus enum, PSS TypeScript types, db push (DATA-04, MUNI-05)
+- [ ] 10-02-PLAN.md — PSS Service + Integration: computePss, checkAndTriggerAlert, cron inline triggers, API endpoint, unit tests (DATA-04, MUNI-05)
 
 ## Phase 11: Municipal Operations Dashboard
 
