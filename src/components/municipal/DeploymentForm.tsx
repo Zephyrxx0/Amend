@@ -9,11 +9,13 @@ import { createDeploymentAction } from "@/app/actions/deployments";
 interface DeploymentFormProps {
   alertId?: string;
   onCreated: () => void;
+  initialResourceType?: string;
+  initialNotes?: string;
 }
 
-export function DeploymentForm({ alertId, onCreated }: DeploymentFormProps) {
-  const [resourceType, setResourceType] = useState("");
-  const [notes, setNotes] = useState("");
+export function DeploymentForm({ alertId, onCreated, initialResourceType = "", initialNotes = "" }: DeploymentFormProps) {
+  const [resourceType, setResourceType] = useState(initialResourceType);
+  const [notes, setNotes] = useState(initialNotes);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 

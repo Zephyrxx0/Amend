@@ -14,6 +14,8 @@ import { DeploymentForm } from "@/components/municipal/DeploymentForm";
 import { DeploymentList } from "@/components/municipal/DeploymentList";
 import { AQITrendChart } from "@/components/municipal/AQITrendChart";
 import { CitizenReportChart } from "@/components/municipal/CitizenReportChart";
+import { ZoneRiskSummary } from "@/components/municipal/ZoneRiskSummary";
+import { ForecastNarrative } from "@/components/municipal/ForecastNarrative";
 import { useActiveAlerts } from "@/hooks/useActiveAlerts";
 import { useDeployments } from "@/hooks/useDeployments";
 import { useAnalytics } from "@/hooks/useAnalytics";
@@ -100,6 +102,8 @@ function AnalyticsTab({
         <div className="space-y-4">
           <AQITrendChart data={data?.aqiReadings ?? []} isLoading={isLoading} />
           <CitizenReportChart data={data?.reportTimeline ?? []} isLoading={isLoading} />
+          <ForecastNarrative selectedZoneId={selectedZoneId} />
+          <ZoneRiskSummary selectedZoneId={selectedZoneId} />
         </div>
       )}
     </div>
