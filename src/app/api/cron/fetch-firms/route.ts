@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { fetchAndCacheFIRMS } from '@/lib/services/sensor.service';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '@/lib/db';
+import { checkAndTriggerAlert } from '@/lib/services/pss.service';
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get('Authorization');
@@ -18,6 +17,7 @@ export async function GET(request: Request) {
       const hotspotsFound = await fetchAndCacheFIRMS(zone.id, zone.lat, zone.lng, zone.radius);
       if (hotspotsFound !== null) {
         totalHotspots += hotspotsFound;
+        await checkAndTriggerAlert(zone.id);
       }
     }
 

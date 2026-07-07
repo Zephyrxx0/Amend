@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { fetchAndCacheAQI } from '@/lib/services/sensor.service';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '@/lib/db';
+import { checkAndTriggerAlert } from '@/lib/services/pss.service';
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get('Authorization');
@@ -18,6 +17,7 @@ export async function GET(request: Request) {
       const aqi = await fetchAndCacheAQI(zone.id, zone.lat, zone.lng);
       if (aqi !== null) {
         successCount++;
+        await checkAndTriggerAlert(zone.id);
       }
     }
 
