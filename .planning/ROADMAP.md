@@ -294,6 +294,16 @@ Plans:
 **Requirements:** MUNI-01, MUNI-02, MUNI-03, MUNI-04
 **Depends on:** Phase 10
 
+**Plans:** 3 plans
+**Wave 1**
+- [ ] 11-01-PLAN.md — Foundation: ResourceDeployment model, types, services, API routes, SWR hooks, MapContainer zone-click prop, Bklit install, test scaffold, DB push (MUNI-01, MUNI-02, MUNI-03, MUNI-04)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 11-02-PLAN.md — Server Actions + Page Shell: alert lifecycle actions, deployment creation action, municipal page with split-pane grid, tab system (URL params), auth guard, zone context (MUNI-01, MUNI-02, MUNI-04)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 11-03-PLAN.md — UI Components: ExpandingAlertCard, AlertActionButtons, DeploymentForm, DeploymentList, AQITrendChart, CitizenReportChart + page integration (MUNI-02, MUNI-03, MUNI-04)
+
 ## Phase 12: AI Forecasts & Intelligence
 
 **Goal:** Integrate Gemini Pro and Flash for advanced AI forecasting and resource deployment recommendations.
