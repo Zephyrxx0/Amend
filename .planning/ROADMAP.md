@@ -16,7 +16,7 @@
 | 5 | Dashboards + AI Features | Role-specific views, insights, letters, notifications | AUTH-04, AI-04,05, DASH-01,02,03,04, NOTF-01,02 | 5 |
 | 6 | Polish + Deploy | Production-ready, demo-rehearsed, deployed | INFR-01 | 3 |
 | 7 | Fix missing config, broken auth, and security issues | Fix all missing/broken configuration, broken authentication, and security issues | AUTH-01,02,03, INFR-01,04 | 4 |
-| 8 | Data Pipeline & Sensor Integration | Google Air Quality API, NASA FIRMS, Cron jobs | DATA-01, DATA-02, DATA-03 | 3 |
+| 8 | Data Pipeline & Sensor Integration | 3/3 | Complete   | 2026-07-07 |
 | 9 | Fused Map & Visualization | Heatmap tiles, Satellite markers, Layer toggles, Zone summary | MAP-10, MAP-11, MAP-12, MAP-13 | 4 |
 | 10 | Pollution Severity Score & Triggers | PSS computation, Municipal alert triggers | DATA-04, MUNI-05 | 2 |
 | 11 | Municipal Operations Dashboard | Desktop layout, Live Alerts, Zone Analytics, Resource Deployment | MUNI-01, MUNI-02, MUNI-03, MUNI-04 | 4 |
