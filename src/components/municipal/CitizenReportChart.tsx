@@ -16,7 +16,7 @@ export function CitizenReportChart({ data, isLoading }: Props) {
     <div className="w-full">
       <h3 className="text-sm font-semibold text-stone-700 mb-2">Citizen Reports (24h)</h3>
       <AreaChart
-        data={data}
+        data={data as any}
         status={isLoading ? "loading" : "ready"}
         loadingLabel="Loading report data…"
         yDomainTween

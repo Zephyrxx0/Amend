@@ -16,7 +16,7 @@ export function AQITrendChart({ data, isLoading }: Props) {
     <div className="w-full">
       <h3 className="text-sm font-semibold text-stone-700 mb-2">24h AQI Trend</h3>
       <AreaChart
-        data={data}
+        data={data as any}
         status={isLoading ? "loading" : "ready"}
         loadingLabel="Loading AQI data…"
         yDomainTween
