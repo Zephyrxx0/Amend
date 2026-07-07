@@ -118,6 +118,7 @@ model Issue {
   createdAt          DateTime    @default(now())
   resolvedAt         DateTime?
   slaDeadline        DateTime?
+  slaNotifiedAt      DateTime? // Phase 13: SLA breach notification dedup — set after first notification
   // Phase 3 extensions
   claimedById        String? // FK to User — who currently claims this issue
   claimedAt          DateTime? // when the claim happened
@@ -200,6 +201,32 @@ model UserBadge {
   badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
 
   @@unique([userId, badgeId])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model FollowedZone {
+  userId    String
+  zoneId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  zone Zone @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, zoneId])
+  @@index([zoneId])
 }
 
 model Zone {
