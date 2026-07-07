@@ -4,6 +4,7 @@ import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { CATEGORIES } from "@/lib/constants";
 import { useIssues } from "@/hooks/useIssues";
+import type { LayerToggles } from "@/hooks/useLayerToggles";
 
 /**
  * Multi-select category filter chip row.
@@ -13,7 +14,12 @@ import { useIssues } from "@/hooks/useIssues";
  * Pitfall #10: router.replace (not push) to avoid filling back-button history
  * Requires Suspense boundary (useSearchParams).
  */
-export function FilterChips() {
+interface FilterChipsProps {
+  layerToggles?: LayerToggles;
+  onLayerToggle?: (key: keyof LayerToggles) => void;
+}
+
+export function FilterChips({ layerToggles, onLayerToggle }: FilterChipsProps = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -47,6 +53,41 @@ export function FilterChips() {
           onValueChange={(slugs) => handleToggle(slugs as string[])}
           className="flex gap-1.5 flex-nowrap"
         >
+          {/* Phase 9: Layer toggle chips — only if layerToggles provided */}
+          {layerToggles && onLayerToggle && (
+            <>
+              <ToggleGroupItem
+                value="__layer_sensor"
+                data-state={layerToggles.sensor ? "on" : "off"}
+                onClick={(e) => { e.preventDefault(); onLayerToggle("sensor"); }}
+                className="h-9 min-w-11 shrink-0 rounded-md px-3 text-xs font-normal transition-colors focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 data-[state=on]:bg-amber-500 data-[state=on]:text-white data-[state=off]:bg-white/80 data-[state=off]:text-stone-700"
+                aria-label="Toggle sensor (AQI) layer"
+              >
+                Sensor
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                value="__layer_satellite"
+                data-state={layerToggles.satellite ? "on" : "off"}
+                onClick={(e) => { e.preventDefault(); onLayerToggle("satellite"); }}
+                className="h-9 min-w-11 shrink-0 rounded-md px-3 text-xs font-normal transition-colors focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 data-[state=on]:bg-amber-500 data-[state=on]:text-white data-[state=off]:bg-white/80 data-[state=off]:text-stone-700"
+                aria-label="Toggle satellite (FIRMS) layer"
+              >
+                Satellite
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                value="__layer_citizen"
+                data-state={layerToggles.citizen ? "on" : "off"}
+                onClick={(e) => { e.preventDefault(); onLayerToggle("citizen"); }}
+                className="h-9 min-w-11 shrink-0 rounded-md px-3 text-xs font-normal transition-colors focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 data-[state=on]:bg-amber-500 data-[state=on]:text-white data-[state=off]:bg-white/80 data-[state=off]:text-stone-700"
+                aria-label="Toggle citizen reports"
+              >
+                Citizen
+              </ToggleGroupItem>
+              {/* Divider */}
+              <div className="w-px h-6 bg-stone-300 mx-1 flex-shrink-0 self-center" />
+            </>
+          )}
+
           {CATEGORIES.map((cat) => (
             <ToggleGroupItem
               key={cat.slug}
