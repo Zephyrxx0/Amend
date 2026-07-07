@@ -9,6 +9,9 @@ import { useZoneSummary } from "@/hooks/useZoneSummary";
 import { aqiToRgba } from "@/components/map/layers";
 import { formatDistanceToNow } from "date-fns";
 import type { ZoneAqiInfo } from "@/types";
+import { FollowZoneButton } from "@/components/notifications/FollowZoneButton";
+import { useFollowedZones } from "@/hooks/useFollowedZones";
+import { usePushSubscription } from "@/hooks/usePushSubscription";
 
 interface ZoneSummarySheetProps {
   zoneId: string | null;
@@ -56,6 +59,8 @@ function AqiDisplay({ aqi }: { aqi: ZoneAqiInfo | null }) {
  */
 export function ZoneSummarySheet({ zoneId, open, onOpenChange }: ZoneSummarySheetProps) {
   const { data, error, isLoading } = useZoneSummary(zoneId);
+  const { data: followedZones = [] } = useFollowedZones();
+  const { isSupported, isSubscribed, subscribe } = usePushSubscription();
 
   // Derive last-updated display text
   const lastUpdated = data?.lastUpdated
@@ -170,6 +175,31 @@ export function ZoneSummarySheet({ zoneId, open, onOpenChange }: ZoneSummaryShee
                 </div>
               ) : (
                 <p className="text-sm text-stone-500">Score unavailable</p>
+              )}
+            </div>
+
+            {/* ─── Phase 13: Notifications section ─────────────────────────── */}
+            <div className="border-t border-stone-200" />
+
+            <div className="space-y-3">
+              <p className="text-xs text-stone-500 uppercase tracking-wide">Notifications</p>
+              <FollowZoneButton
+                zoneId={data.id}
+                zoneName={data.name}
+                initiallyFollowing={followedZones.some((fz) => fz.zoneId === data.id)}
+              />
+              {/* D-12: Prompt push permission on first follow-relevant action */}
+              {isSupported && !isSubscribed && (
+                <p className="text-xs text-stone-400">
+                  <button
+                    type="button"
+                    className="text-amber-600 hover:underline"
+                    onClick={subscribe}
+                  >
+                    Enable push notifications
+                  </button>{" "}
+                  to get alerts for followed zones.
+                </p>
               )}
             </div>
           </div>

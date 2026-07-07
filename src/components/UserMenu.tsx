@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import useSWR from "swr";
-import { Trophy, Wrench, LayoutDashboard, Mail, Lock } from "lucide-react";
+import { Trophy, Wrench, LayoutDashboard, Mail, Lock, Bell } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -27,6 +27,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RoleChip } from "@/components/RoleChip";
 import { BadgeIcon } from "@/components/gamification/BadgeIcon";
 import { toast } from "sonner";
+import { FollowZoneButton } from "@/components/notifications/FollowZoneButton";
+import { PushManager } from "@/components/notifications/PushManager";
+import { useFollowedZones } from "@/hooks/useFollowedZones";
 
 export function UserMenu() {
   const { user, loading, signIn, signUp, signOut } = useAuth();
@@ -41,6 +44,9 @@ export function UserMenu() {
     user ? "/api/user/me" : null,
     (url: string) => fetch(url).then((r) => r.json())
   );
+  
+  const [notifDialogOpen, setNotifDialogOpen] = useState(false);
+  const { data: followedZones = [] } = useFollowedZones();
 
   async function handleAuth(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -204,6 +210,10 @@ export function UserMenu() {
                 Admin Dashboard
               </DropdownMenuItem>
             )}
+            <DropdownMenuItem onClick={() => setNotifDialogOpen(true)}>
+              <Bell size={16} className="mr-2" />
+              Notifications
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => setSignOutDialogOpen(true)}>
               Sign out
@@ -234,6 +244,54 @@ export function UserMenu() {
               Sign out
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ─── Phase 13: Notification management dialog ────────────────── */}
+      <Dialog open={notifDialogOpen} onOpenChange={setNotifDialogOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Notifications</DialogTitle>
+            <DialogDescription>
+              Manage your followed zones and push notification preferences.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            {/* Push subscription status */}
+            <div className="space-y-2">
+              <p className="text-xs text-stone-500 uppercase tracking-wide">Push Notifications</p>
+              <PushManager />
+            </div>
+
+            <div className="border-t border-stone-200" />
+
+            {/* Followed zones */}
+            <div className="space-y-2">
+              <p className="text-xs text-stone-500 uppercase tracking-wide">Followed Zones</p>
+              {followedZones.length === 0 ? (
+                <p className="text-sm text-stone-500">
+                  No zones followed yet. Click the bell icon on a zone to follow it.
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {followedZones.map((fz) => (
+                    <div
+                      key={fz.zoneId}
+                      className="flex items-center justify-between py-1"
+                    >
+                      <span className="text-sm">{fz.zone?.name ?? fz.zoneId}</span>
+                      <FollowZoneButton
+                        zoneId={fz.zoneId}
+                        zoneName={fz.zone?.name ?? fz.zoneId}
+                        initiallyFollowing={true}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </>
