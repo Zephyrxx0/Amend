@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import type { PssResult } from '@/types';
+import { sendPushToZoneFollowers } from "@/lib/services/notification.service";
 
 export function normalizeAQI(aqi: number): number {
   if (aqi <= 0) return 0;
@@ -116,4 +117,18 @@ export async function checkAndTriggerAlert(zoneId: string): Promise<void> {
   });
 
   console.log(`[PSS] Alert created for zone ${zoneId}: PSS=${result.pss}`);
+
+  const zone = await prisma.zone.findUnique({
+    where: { id: zoneId },
+    select: { name: true, lat: true, lng: true },
+  });
+  if (zone) {
+    void sendPushToZoneFollowers(zoneId, {
+      title: `Alert: ${zone.name}`,
+      body: `PSS ${result.pss} — Municipal alert triggered for this zone.`,
+      icon: "/icon.png",
+      badge: "/badge.png",
+      data: { url: "/admin?tab=alerts" },
+    });
+  }
 }

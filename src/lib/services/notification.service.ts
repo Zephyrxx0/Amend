@@ -1,13 +1,18 @@
-import "server-only";
+"use server";
 import webpush from "web-push";
 import { prisma } from "@/lib/db";
 import { logError } from "@/lib/logger";
 
-webpush.setVapidDetails(
-  "mailto:admin@amend.app",
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-  process.env.VAPID_PRIVATE_KEY!
-);
+const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "dummy_public_key_that_is_at_least_this_long_so_it_works";
+const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY || "dummy_private_key_that_is_long_enough_to_be_valid_base64_string";
+
+if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
+  webpush.setVapidDetails(
+    "mailto:admin@amend.app",
+    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+  );
+}
 
 export interface PushPayload {
   title: string;
