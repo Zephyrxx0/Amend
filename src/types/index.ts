@@ -194,3 +194,50 @@ export interface ComplaintLetterResult {
   body: string;
   formattedDate: string;
 }
+
+// ─── Phase 9: Fused Map & Visualization types ─────────────────────────────────
+
+/** AQI reading per zone for deck.gl ScatterplotLayer rendering */
+export interface ZoneAqiReading {
+  zoneId: string;
+  zoneName: string;
+  lat: number;
+  lng: number;
+  radius: number; // meters — for getRadius
+  aqi: number;
+  updatedAt: string;
+}
+
+/** FIRMS satellite hotspot for deck.gl ScatterplotLayer */
+export interface FirmsHotspot {
+  id: string;
+  lat: number;
+  lng: number;
+  intensity: number | null;
+  zoneId: string;
+  timestamp: string;
+}
+
+/** AQI category + value pair */
+export interface ZoneAqiInfo {
+  value: number;
+  category: string;
+  updatedAt: string;
+}
+
+/** Full fused zone summary returned by /api/zones/[zoneId]/summary */
+export interface ZoneSummary {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  radius: number;
+  aqi: ZoneAqiInfo | null;
+  hotspotCount: number;
+  hottestIntensity: number | null;
+  openIssueCount: number;
+  civicHealthScore: number | null;
+  civicHealthLabel: string | null;
+  lastUpdated: string | null;
+}
+

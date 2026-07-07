@@ -607,6 +607,25 @@ async function main() {
   const photoUrls = await uploadSeedPhotos();
   console.log(`  ✓ ${photoUrls.length} photo URLs ready\n`);
 
+  // Phase 3.5: Seed Zone table (Phase 9 — MUST exist before issues reference zones)
+  console.log("🗺️ Creating Mumbai zones...");
+  await prisma.zone.deleteMany();
+
+  const ZONE_SEED_DATA = [
+    { name: "Bandra", lat: 19.055, lng: 72.840, radius: 1000 },
+    { name: "Andheri", lat: 19.115, lng: 72.850, radius: 1000 },
+    { name: "Powai", lat: 19.120, lng: 72.905, radius: 1000 },
+    { name: "Colaba", lat: 18.915, lng: 72.825, radius: 1000 },
+    { name: "Dadar", lat: 19.020, lng: 72.845, radius: 1000 },
+    { name: "Juhu", lat: 19.100, lng: 72.825, radius: 1000 },
+    { name: "Worli", lat: 19.015, lng: 72.820, radius: 1000 },
+    { name: "Borivali", lat: 19.230, lng: 72.855, radius: 1000 },
+  ];
+
+  await prisma.zone.createMany({ data: ZONE_SEED_DATA });
+  const zoneCount = await prisma.zone.count();
+  console.log(`  ✓ ${zoneCount} zones created\n`);
+
   // Phase 4: Seed issues — idempotent (delete all first)
   console.log("📍 Creating ~40 issues across Mumbai neighborhoods...");
   await prisma.issue.deleteMany();
