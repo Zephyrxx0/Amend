@@ -306,10 +306,19 @@ Plans:
 
 ## Phase 12: AI Forecasts & Intelligence
 
-**Goal:** Integrate Gemini Pro and Flash for advanced AI forecasting and resource deployment recommendations.
+**Goal:** Zone Risk Summary, 24h Forecast Narrative, and Deployment Recommendations — three AI-powered operational intelligence features using Gemini Flash on the municipal dashboard.
 
 **Requirements:** AI-10, AI-11, AI-12
 **Depends on:** Phase 11
+
+**Plans:** 3 plans
+
+**Wave 1**
+- [ ] 12-01-PLAN.md — Foundation: Prisma schema (recommendation fields), TypeScript types, AI service functions (AI-10, AI-11, AI-12)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 12-02-PLAN.md — Server Actions (forecasts.ts) + alert service recommendation query (AI-10, AI-11, AI-12)
+- [ ] 12-03-PLAN.md — UI components: ZoneRiskSummary, ForecastNarrative, ExpandingAlertCard recommendation section, page wiring (AI-10, AI-11, AI-12)
 
 ## Phase 13: Advanced Notifications & Push
 
