@@ -5,47 +5,24 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { Bell, BarChart, Truck, ShieldAlert, Loader2 } from "lucide-react";
 import { MapContainer } from "@/components/map/MapContainer";
+import { ExpandingAlertCard } from "@/components/municipal/ExpandingAlertCard";
+import { DeploymentForm } from "@/components/municipal/DeploymentForm";
+import { DeploymentList } from "@/components/municipal/DeploymentList";
+import { AQITrendChart } from "@/components/municipal/AQITrendChart";
+import { CitizenReportChart } from "@/components/municipal/CitizenReportChart";
 import { useActiveAlerts } from "@/hooks/useActiveAlerts";
 import { useDeployments } from "@/hooks/useDeployments";
 import { useAnalytics } from "@/hooks/useAnalytics";
-import { formatDistanceToNow } from "date-fns";
+import { MUMBAI_ZONES } from "@/lib/constants";
 
-// ─── Status badge color maps ──────────────────────────────────────────────────
-
-function AlertStatusBadge({ status }: { status: string }) {
-  const variants: Record<string, string> = {
-    TRIGGERED: "border-amber-500 text-amber-700 bg-amber-50",
-    ACKNOWLEDGED: "border-amber-400 text-amber-600 bg-amber-50",
-    DEPLOYING: "border-blue-300 text-blue-700 bg-blue-50",
-    RESOLVED: "border-green-300 text-green-700 bg-green-50",
-  };
-  return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${variants[status] ?? "border-stone-200 text-stone-600 bg-stone-50"}`}>
-      {status}
-    </span>
-  );
-}
-
-function DeploymentStatusBadge({ status }: { status: string }) {
-  const variants: Record<string, string> = {
-    DISPATCHED: "border-blue-300 text-blue-700 bg-blue-50",
-    ON_SITE: "border-amber-300 text-amber-700 bg-amber-50",
-    COMPLETED: "border-green-300 text-green-700 bg-green-50",
-  };
-  return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${variants[status] ?? "border-stone-200 text-stone-600 bg-stone-50"}`}>
-      {status}
-    </span>
-  );
-}
-
-// ─── Tab content components ───────────────────────────────────────────────────
+// ─── Alerts tab ────────────────────────────────────────────────────────────────
 
 function AlertsTab({ selectedZoneId }: { selectedZoneId: string | null }) {
-  const { data: alerts, isLoading, error } = useActiveAlerts(selectedZoneId);
+  const { data: alerts, isLoading, error, mutate } = useActiveAlerts(selectedZoneId);
 
   if (isLoading) {
     return (
@@ -75,90 +52,89 @@ function AlertsTab({ selectedZoneId }: { selectedZoneId: string | null }) {
   return (
     <div className="space-y-2 p-4">
       {alerts.map((alert) => (
-        <div key={alert.id} className="rounded-lg border border-stone-200 bg-white p-3 space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-stone-800">{alert.zone.name}</span>
-            <AlertStatusBadge status={alert.status} />
-          </div>
-          <div className="flex items-center gap-2 text-xs text-stone-500">
-            <span>PSS: {alert.pssAtTrigger.toFixed(1)}</span>
-            <span>·</span>
-            <span>{formatDistanceToNow(new Date(alert.createdAt), { addSuffix: true })}</span>
-          </div>
-        </div>
+        <ExpandingAlertCard
+          key={alert.id}
+          alert={alert}
+          onStatusChange={() => mutate()}
+        />
       ))}
     </div>
   );
 }
 
-function AnalyticsTab({ selectedZoneId }: { selectedZoneId: string | null }) {
+// ─── Analytics tab ─────────────────────────────────────────────────────────────
+
+function AnalyticsTab({
+  selectedZoneId,
+  onZoneChange,
+}: {
+  selectedZoneId: string | null;
+  onZoneChange: (zoneId: string | null) => void;
+}) {
   const { data, isLoading } = useAnalytics(selectedZoneId);
 
-  if (!selectedZoneId) {
-    return (
-      <div className="flex items-center justify-center h-40 text-sm text-stone-500">
-        Select a zone on the map to view analytics
-      </div>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <div className="space-y-3 p-4">
-        <Skeleton className="h-32 w-full rounded-lg" />
-        <Skeleton className="h-32 w-full rounded-lg" />
-      </div>
-    );
-  }
-
   return (
-    <div className="p-4 space-y-3">
-      <h3 className="text-sm font-semibold text-stone-700">Zone Analytics</h3>
-      <p className="text-xs text-stone-500">
-        {data?.aqiReadings.length ?? 0} AQI readings · {data?.reportTimeline.length ?? 0} report hours (24h)
-      </p>
-      <p className="text-xs text-stone-400">Charts will be added in the next plan.</p>
+    <div className="p-4 space-y-4">
+      <Select
+        value={selectedZoneId ?? "all"}
+        onValueChange={(v) => onZoneChange(v === "all" ? null : v)}
+      >
+        <SelectTrigger className="w-full" id="zone-select">
+          <SelectValue placeholder="Select zone…" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All zones</SelectItem>
+          {MUMBAI_ZONES.map((zone) => (
+            <SelectItem key={zone} value={zone}>
+              {zone}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      {!selectedZoneId ? (
+        <div className="flex items-center justify-center h-32 text-sm text-stone-500">
+          Select a zone on the map or above to view analytics
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <AQITrendChart data={data?.aqiReadings ?? []} isLoading={isLoading} />
+          <CitizenReportChart data={data?.reportTimeline ?? []} isLoading={isLoading} />
+        </div>
+      )}
     </div>
   );
 }
+
+// ─── Deployments tab ───────────────────────────────────────────────────────────
 
 function DeploymentsTab({ selectedZoneId }: { selectedZoneId: string | null }) {
-  const { data: deployments, isLoading } = useDeployments(selectedZoneId);
-
-  if (isLoading) {
-    return (
-      <div className="space-y-3 p-4">
-        {[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full rounded-lg" />)}
-      </div>
-    );
-  }
-
-  if (deployments.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-40 text-sm text-stone-500">
-        No deployments recorded
-      </div>
-    );
-  }
+  const { data: deployments, isLoading, mutate } = useDeployments(selectedZoneId);
+  const [showForm, setShowForm] = useState(false);
 
   return (
-    <div className="space-y-2 p-4">
-      {deployments.map((deployment) => (
-        <div key={deployment.id} className="rounded-lg border border-stone-200 bg-white p-3 space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-stone-800">{deployment.resourceType}</span>
-            <DeploymentStatusBadge status={deployment.status} />
-          </div>
-          <div className="text-xs text-stone-500">
-            {deployment.alert.zone.name} · {formatDistanceToNow(new Date(deployment.dispatchedAt), { addSuffix: true })}
-          </div>
-        </div>
-      ))}
+    <div className="space-y-4 p-4">
+      <div className="flex justify-between items-center">
+        <h3 className="text-sm font-semibold text-stone-700">Active Deployments</h3>
+        <Button size="sm" onClick={() => setShowForm(!showForm)}>
+          <Truck className="size-3.5 mr-1.5" />
+          {showForm ? "Cancel" : "Deploy Resource"}
+        </Button>
+      </div>
+      {showForm && (
+        <DeploymentForm
+          onCreated={() => {
+            mutate();
+            setShowForm(false);
+          }}
+        />
+      )}
+      <DeploymentList deployments={deployments} isLoading={isLoading} />
     </div>
   );
 }
 
-// ─── Main dashboard component ─────────────────────────────────────────────────
+// ─── Main dashboard ────────────────────────────────────────────────────────────
 
 function MunicipalDashboard() {
   const { user, loading } = useAuth();
@@ -215,14 +191,8 @@ function MunicipalDashboard() {
 
       {/* Right: Data panel (40%) */}
       <div className="overflow-y-auto h-screen border-l border-stone-200">
-        {/* Panel header */}
         <div className="sticky top-0 z-10 bg-stone-50 border-b border-stone-200 px-4 pt-4 pb-0">
           <h1 className="text-base font-semibold text-stone-900 mb-3">Municipal Operations</h1>
-          {selectedZoneId && (
-            <p className="text-xs text-amber-600 font-medium mb-2">
-              Zone: {selectedZoneId}
-            </p>
-          )}
 
           <Tabs value={activeTab} onValueChange={handleTabChange}>
             <TabsList variant="line" className="w-full justify-start">
@@ -237,13 +207,14 @@ function MunicipalDashboard() {
               </TabsTrigger>
             </TabsList>
 
-            <div className="pb-1" />
-
             <TabsContent value="alerts">
               <AlertsTab selectedZoneId={selectedZoneId} />
             </TabsContent>
             <TabsContent value="analytics">
-              <AnalyticsTab selectedZoneId={selectedZoneId} />
+              <AnalyticsTab
+                selectedZoneId={selectedZoneId}
+                onZoneChange={setSelectedZoneId}
+              />
             </TabsContent>
             <TabsContent value="deployments">
               <DeploymentsTab selectedZoneId={selectedZoneId} />
@@ -255,7 +226,7 @@ function MunicipalDashboard() {
   );
 }
 
-// ─── Page export (Suspense wrapper for useSearchParams) ───────────────────────
+// ─── Page export ──────────────────────────────────────────────────────────────
 
 export default function MunicipalPage() {
   return (
