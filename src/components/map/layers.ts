@@ -72,7 +72,7 @@ export function aqiToRgba(aqi: number): [number, number, number, number] {
 
 // D-06: FIRMS intensity gradient at 86% opacity (alpha 220/255)
 /** Map FIRMS brightness to intensity color */
-export function firmsIntensityToRgba(intensity: number | null): [number, number, number, number] {
+function firmsIntensityToRgba(intensity: number | null): [number, number, number, number] {
   if (intensity === null) return [234, 179, 8, 220]; // default yellow
   // Normalize: typical FIRMS brightness range ~220-400K
   const normalized = Math.min(1, Math.max(0, (intensity - 220) / 180));
