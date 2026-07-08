@@ -30,17 +30,15 @@ export function PhotoStep({
 
   const geo = useGeolocation();
 
-  // Report location once geolocation settles
   useEffect(() => {
     const lat = geo.lat ?? initialLat;
     const lng = geo.lng ?? initialLng;
-    onLocationChange(lat, lng, "Mumbai"); // neighborhood resolved by reverse geocode in parent
+    onLocationChange(lat, lng, "Mumbai");
   }, [geo.lat, geo.lng, initialLat, initialLng, onLocationChange]);
 
   async function handleFile(file: File) {
     setFormatError(false);
 
-    // RESEARCH.md Pitfall 2: accept attr forces HEIC→JPEG; double-check type
     if (file.type && !file.type.startsWith("image/")) {
       setFormatError(true);
       return;
@@ -60,7 +58,6 @@ export function PhotoStep({
       setReady(true);
       onPhotoReady(compressed, url);
     } catch {
-      // Silent fallback to original file
       const url = URL.createObjectURL(file);
       setPreview(url);
       setReady(true);
@@ -77,30 +74,30 @@ export function PhotoStep({
     setFormatError(false);
   }
 
-  const neighborhood = "Mumbai"; // parent handles reverse geocoding
+  const neighborhood = "Mumbai";
 
   return (
-    <div className="flex flex-col gap-4 p-4 h-full">
+    <div className="flex h-full flex-col gap-4 p-4">
       {/* Photo area */}
-      <div className="relative flex-1 min-h-[200px] rounded-lg bg-stone-100 overflow-hidden flex items-center justify-center">
+      <div className="relative flex min-h-[200px] flex-1 items-center justify-center overflow-hidden border-2 border-border bg-muted">
         {preview ? (
           <img
             src={preview}
             alt="Issue photo preview"
-            className="w-full h-full object-contain rounded-lg"
+            className="h-full w-full object-contain"
           />
         ) : (
-          <div className="text-stone-400 text-sm text-center px-4">
+          <div className="px-4 text-center text-sm text-muted-foreground">
             {compressing ? (
-              <p className="text-stone-600 text-xs">Optimizing...</p>
+              <p className="text-xs text-muted-foreground">Optimizing...</p>
             ) : (
               <p>Take or select a photo</p>
             )}
           </div>
         )}
         {compressing && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/60 rounded-lg">
-            <p className="text-xs text-stone-600">Optimizing...</p>
+          <div className="absolute inset-0 flex items-center justify-center bg-background/60">
+            <p className="text-xs text-muted-foreground">Optimizing...</p>
           </div>
         )}
       </div>
@@ -127,19 +124,19 @@ export function PhotoStep({
         <div className="flex gap-2">
           <Button
             onClick={() => cameraRef.current?.click()}
-            className="flex-1 bg-amber-500 hover:bg-amber-600 text-white"
+            className="flex-1 border-2 border-primary bg-primary text-sm font-bold uppercase tracking-widest text-primary-foreground hover:bg-primary/90"
             disabled={compressing}
           >
-            <Camera className="h-4 w-4 mr-2" />
+            <Camera className="mr-2 h-4 w-4" />
             Take photo
           </Button>
           <Button
             variant="outline"
             onClick={() => galleryRef.current?.click()}
-            className="flex-1 text-stone-600"
+            className="flex-1 border-2 border-border text-sm font-bold uppercase tracking-widest text-foreground hover:bg-muted"
             disabled={compressing}
           >
-            <ImageIcon className="h-4 w-4 mr-2" />
+            <ImageIcon className="mr-2 h-4 w-4" />
             Choose from gallery
           </Button>
         </div>
@@ -147,31 +144,31 @@ export function PhotoStep({
         <Button
           variant="outline"
           onClick={retake}
-          className="text-stone-600 self-start"
+          className="self-start border-2 border-border font-bold uppercase tracking-widest text-foreground hover:bg-muted"
         >
-          <RotateCcw className="h-4 w-4 mr-2" />
+          <RotateCcw className="mr-2 h-4 w-4" />
           Retake
         </Button>
       )}
 
       {/* Format error */}
       {formatError && (
-        <p className="text-xs text-red-600" role="alert">
+        <p className="text-xs text-destructive" role="alert">
           This photo format isn&apos;t supported. Try a JPEG or PNG.
         </p>
       )}
 
       {/* Location */}
       <div className="flex items-center gap-1">
-        <MapPin className="h-3.5 w-3.5 text-amber-600 flex-shrink-0" />
-        <span className="text-xs text-stone-600">Location: {neighborhood}</span>
+        <MapPin className="h-3.5 w-3.5 flex-shrink-0 text-primary" />
+        <span className="text-xs text-muted-foreground">Location: {neighborhood}</span>
       </div>
 
       {/* Next */}
       <Button
         onClick={onNext}
         disabled={!ready}
-        className="bg-amber-500 hover:bg-amber-600 text-white self-end"
+        className="self-end border-2 border-primary bg-primary font-bold uppercase tracking-widest text-primary-foreground hover:bg-primary/90"
       >
         Next
       </Button>

@@ -2,10 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  Sheet,
-  SheetContent,
-} from "@/components/ui/sheet";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -18,7 +14,7 @@ import { ProgressDots } from "./ProgressDots";
 import { PhotoStep } from "./PhotoStep";
 import { ReviewStep } from "./ReviewStep";
 import { ConfirmStep } from "./ConfirmStep";
-import type { AIResult } from "@/lib/services/ai.service";
+import type { AIResult } from "@/lib/services/ai.types";
 import type { CreateIssueInput, IssueWithCategory, NearbyIssue } from "@/types";
 
 type Step = "photo" | "review" | "confirm";
@@ -44,7 +40,6 @@ export function ReportFlow({
   const [lat, setLat] = useState(mapCenter.lat);
   const [lng, setLng] = useState(mapCenter.lng);
   const [aiResult, setAiResult] = useState<AIResult | null>(null);
-  const [transitioning, setTransitioning] = useState(false);
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
 
   const mapCenterRef = useRef(mapCenter);
@@ -59,17 +54,21 @@ export function ReportFlow({
       const preview = photoPreviewRef.current;
       if (preview) URL.revokeObjectURL(preview);
       setPhotoPreview(null);
+      setAiResult(null);
       setLat(mapCenterRef.current.lat);
       setLng(mapCenterRef.current.lng);
-      setAiResult(null);
     }
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    return () => {
-      if (photoPreview) URL.revokeObjectURL(photoPreview);
-    };
-  }, [photoPreview]);
+  function nextStep() {
+    const next: Record<Step, Step> = { photo: "review", review: "confirm", confirm: "confirm" };
+    setStep(next[step]);
+  }
+
+  function prevStep() {
+    const prev: Record<Step, Step> = { photo: "photo", review: "photo", confirm: "review" };
+    setStep(prev[step]);
+  }
 
   function handleOpenChange(newOpen: boolean) {
     if (!newOpen && photoFile) {
@@ -79,34 +78,13 @@ export function ReportFlow({
     }
   }
 
-  function nextStep() {
-    if (transitioning) return;
-    setTransitioning(true);
-    setStep((s) => (s === "photo" ? "review" : s === "review" ? "confirm" : s));
-    setTimeout(() => setTransitioning(false), 250);
-  }
-
-  function prevStep() {
-    if (transitioning) return;
-    setTransitioning(true);
-    setStep((s) => (s === "confirm" ? "review" : s === "review" ? "photo" : s));
-    setTimeout(() => setTransitioning(false), 250);
-  }
-
   function handleDiscard() {
-    setDiscardDialogOpen(false);
     if (photoPreview) URL.revokeObjectURL(photoPreview);
-    setPhotoPreview(null);
     setPhotoFile(null);
+    setPhotoPreview(null);
     onOpenChange(false);
+    setDiscardDialogOpen(false);
   }
-
-  const sheetHeight =
-    step === "photo"
-      ? "h-[70vh] md:h-[68vh]"
-      : step === "review"
-      ? "h-[60vh] md:h-[55vh]"
-      : "h-[55vh] md:h-[50vh]";
 
   const formData: CreateIssueInput = {
     title: aiResult?.description?.slice(0, 80) || aiResult?.category || "Civic issue",
@@ -120,18 +98,13 @@ export function ReportFlow({
 
   return (
     <>
-      <Sheet open={open} onOpenChange={handleOpenChange}>
-        <SheetContent
-          side="bottom"
-          className={`${sheetHeight} rounded-t-2xl px-0 pb-0 transition-[height] duration-250 ease-out z-30`}
-        >
-          <div className="w-8 h-1 bg-stone-300 rounded-full mx-auto mt-3 mb-2" />
-
-          <div className="px-4">
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent className="border-2 border-border p-0 max-h-[85vh] overflow-hidden sm:max-w-lg">
+          <div className="px-4 pt-5">
             <ProgressDots current={step} />
           </div>
 
-          <div className="flex-1 overflow-hidden mt-3 h-[calc(100%-4rem)]">
+          <div className="flex-1 overflow-y-auto px-4 pb-4">
             {step === "photo" && (
               <PhotoStep
                 onPhotoReady={(file, preview) => {
@@ -171,22 +144,22 @@ export function ReportFlow({
               />
             )}
           </div>
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={discardDialogOpen} onOpenChange={(o) => setDiscardDialogOpen(o)}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="sm:max-w-sm border-2 border-border">
           <DialogHeader>
-            <DialogTitle>Discard report?</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-foreground">Discard report?</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
               Your photo and details will not be saved.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
-            <Button variant="outline" onClick={() => setDiscardDialogOpen(false)}>
+            <Button variant="outline" className="border-2 border-border font-bold uppercase tracking-widest" onClick={() => setDiscardDialogOpen(false)}>
               Keep editing
             </Button>
-            <Button variant="destructive" onClick={handleDiscard}>
+            <Button variant="destructive" className="font-bold uppercase tracking-widest" onClick={handleDiscard}>
               Discard
             </Button>
           </DialogFooter>

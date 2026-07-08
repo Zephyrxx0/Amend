@@ -44,7 +44,7 @@ export function RepairerQueueTable({ data, isLoading, error, onRetry }: Repairer
   if (error) {
     return (
       <div className="py-12 text-center">
-        <p className="text-sm text-stone-500">Couldn&apos;t load the dashboard.</p>
+        <p className="text-sm text-zinc-500">Couldn&apos;t load the dashboard.</p>
         {onRetry && (
           <button onClick={onRetry} className="text-sm text-amber-600 underline mt-2">
             Refresh the page
@@ -74,8 +74,8 @@ export function RepairerQueueTable({ data, isLoading, error, onRetry }: Repairer
             <TableCell colSpan={6} className="text-center py-12">
               <div className="flex flex-col items-center gap-2">
                 <CheckCircle2 className="h-8 w-8 text-green-500" />
-                <p className="text-sm font-semibold text-stone-700">No issues need attention — great work!</p>
-                <p className="text-xs text-stone-500">All reported issues have been claimed or resolved.</p>
+                <p className="text-sm font-semibold text-zinc-300">No issues need attention — great work!</p>
+                <p className="text-xs text-zinc-500">All reported issues have been claimed or resolved.</p>
               </div>
             </TableCell>
           </TableRow>
@@ -87,24 +87,31 @@ export function RepairerQueueTable({ data, isLoading, error, onRetry }: Repairer
             return (
               <TableRow key={issue.id}>
                 <TableCell>
-                  <p className="text-sm text-stone-900 line-clamp-1">{issue.title}</p>
-                  <p className="text-xs text-stone-500 mt-0.5">
+                  <p className="text-sm text-white line-clamp-1">{issue.title}</p>
+                  <p className="text-xs text-zinc-500 mt-0.5">
                     {formatDistanceToNow(new Date(issue.createdAt), { addSuffix: true })}
                   </p>
                 </TableCell>
                 <TableCell>
-                  <span className="text-xs text-stone-600">{issue.category.name}</span>
+                  <span className="text-xs text-zinc-400">{issue.category.name}</span>
                 </TableCell>
                 <TableCell>
-                  <span className="text-xs text-stone-500">{issue.zone ?? "—"}</span>
+                  <span className="text-xs text-zinc-500">{issue.zone ?? "—"}</span>
                 </TableCell>
                 <TableCell>
-                  <Badge
-                    className="text-xs"
-                    style={{ backgroundColor: pinColor, color: "#fff", borderColor: "transparent" }}
+                  <span
+                    className={`text-[10px] font-bold uppercase border-2 px-1.5 py-0.5 rounded-none ${
+                      issue.status === "RESOLVED"
+                        ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500"
+                        : issue.status === "IN_PROGRESS"
+                        ? "border-blue-500/20 bg-blue-500/10 text-blue-500"
+                        : issue.status === "VERIFIED"
+                        ? "border-amber-500/20 bg-amber-500/10 text-amber-500"
+                        : "border-red-500/20 bg-red-500/10 text-red-500"
+                    }`}
                   >
                     {STATUS_LABELS[issue.status] ?? issue.status}
-                  </Badge>
+                  </span>
                 </TableCell>
                 <TableCell>
                   {issue.slaStatus === "overdue" ? (
@@ -114,11 +121,11 @@ export function RepairerQueueTable({ data, isLoading, error, onRetry }: Repairer
                         : "Overdue"}
                     </span>
                   ) : issue.slaHoursRemaining !== null ? (
-                    <span className="text-xs text-stone-500">
+                    <span className="text-xs text-zinc-500">
                       {Math.round(issue.slaHoursRemaining / 24)}d left
                     </span>
                   ) : (
-                    <span className="text-xs text-stone-400">—</span>
+                    <span className="text-xs text-zinc-600">—</span>
                   )}
                 </TableCell>
                 <TableCell>

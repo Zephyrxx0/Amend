@@ -2,11 +2,12 @@
 import useSWR from "swr";
 import type { FollowedZoneData } from "@/types";
 
-const fetcher = (url: string): Promise<FollowedZoneData[]> =>
-  fetch(url).then((r) => {
-    if (!r.ok) throw new Error(r.statusText);
-    return r.json() as Promise<FollowedZoneData[]>;
-  });
+const fetcher = async (url: string): Promise<FollowedZoneData[]> => {
+  const r = await fetch(url);
+  if (r.status === 401) return [];
+  if (!r.ok) throw new Error(r.statusText);
+  return r.json() as Promise<FollowedZoneData[]>;
+};
 
 export function useFollowedZones() {
   const { data, error, isLoading, mutate } = useSWR<FollowedZoneData[]>(

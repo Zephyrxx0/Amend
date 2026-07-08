@@ -1,18 +1,41 @@
 "use server";
 import { logError } from "@/lib/logger";
-
-import { GoogleGenAI, Type } from "@google/genai";
 import { z } from "zod";
+import { GoogleGenAI, Type } from "@google/genai";
 
-// T-02-04: GEMINI_API_KEY server-only — "use server" prevents client bundling
+import {
+  PhotoComparisonSchema,
+  COMPARISON_FALLBACK,
+  AIResultSchema,
+  FALLBACK_RESULT,
+  LetterSchema,
+  FALLBACK_LETTER,
+  InsightSchema,
+  FALLBACK_INSIGHTS,
+  ZoneRiskSummarySchema,
+  FALLBACK_RISK_SUMMARY,
+  ForecastNarrativeSchema,
+  FALLBACK_NARRATIVE,
+  DeploymentRecommendationSchema,
+  FALLBACK_RECOMMENDATION,
+} from "./ai.types";
+
+import type {
+  PhotoComparisonResult,
+  AIResult,
+  ComplaintLetter,
+  CivicInsights,
+  ZoneRiskSummary,
+  ForecastNarrative,
+  DeploymentRecommendation,
+} from "./ai.types";
+
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
-/** Strip markdown code fences Gemini sometimes wraps JSON in (Pitfall #1) */
 function stripCodeFences(text: string): string {
   return text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
 }
 
-/** Exponential backoff retry (AI-03 rate limit handling) */
 async function withRetry<T>(
   fn: () => Promise<T>,
   maxRetries = 3
@@ -32,7 +55,6 @@ async function withRetry<T>(
   throw lastError;
 }
 
-/** Generic Gemini wrapper to deduplicate logic */
 async function callGemini<T>(
   model: string,
   systemInstruction: string,
@@ -70,22 +92,6 @@ async function callGemini<T>(
   }
 }
 
-// ─── Phase 3: Photo Comparison (AI-06) ─────────────────────────────────────────
-
-export const PhotoComparisonSchema = z.object({
-  match: z.boolean(),
-  confidence: z.enum(["high", "medium", "low"]),
-  explanation: z.string().max(300),
-});
-
-export type PhotoComparisonResult = z.infer<typeof PhotoComparisonSchema>;
-
-export const COMPARISON_FALLBACK: PhotoComparisonResult = {
-  match: false,
-  confidence: "low",
-  explanation: "AI comparison unavailable.",
-};
-
 export async function comparePhotos(
   beforeBase64: string,
   afterBase64: string,
@@ -121,30 +127,6 @@ export async function comparePhotos(
     COMPARISON_FALLBACK
   );
 }
-
-// ─── Phase 2: Photo Categorization (AI-01/02/03) ──────────────────────────────
-export const AIResultSchema = z.object({
-  category: z.enum([
-    "Pothole",
-    "Streetlight",
-    "Garbage",
-    "Water Leakage",
-    "Illegal Dumping",
-    "Damaged Signage",
-  ]),
-  severity: z.enum(["Low", "Medium", "High"]),
-  description: z.string().max(200),
-});
-
-export type AIResult = z.infer<typeof AIResultSchema>;
-export type SeverityLevel = "Low" | "Medium" | "High";
-
-// D-08: silent fallback — empty category triggers "Select a category" placeholder in ReviewStep
-export const FALLBACK_RESULT: AIResult = {
-  category: "" as AIResult["category"], // intentionally empty string for silent degradation
-  severity: "Medium",
-  description: "",
-};
 
 export async function categorizePhoto(
   imageBase64: string,
@@ -184,22 +166,6 @@ export async function categorizePhoto(
   );
 }
 
-// ─── Phase 5: Complaint Letter (AI-04) ───────────────────────────────────────
-
-export const LetterSchema = z.object({
-  subject: z.string().min(5).max(120),
-  body: z.string().min(50).max(3000),
-  formattedDate: z.string(),
-});
-
-export type ComplaintLetter = z.infer<typeof LetterSchema>;
-
-export const FALLBACK_LETTER: ComplaintLetter = {
-  subject: "Complaint Letter Unavailable",
-  body: "We could not generate your complaint letter at this time. Please try again.",
-  formattedDate: new Date().toLocaleDateString("en-IN"),
-};
-
 const COMPLAINT_LETTER_SYSTEM_PROMPT =
   "You are a civic complaint letter writer for citizens in Mumbai, India. " +
   "Write formal, respectful letters addressed to the appropriate municipal authority. " +
@@ -236,37 +202,6 @@ export async function generateComplaintLetter(issueData: {
   );
 }
 
-// ─── Phase 5: AI Insights (AI-05) ─────────────────────────────────────────────
-
-export const InsightSchema = z.object({
-  topRiskZones: z.array(z.object({
-    zone: z.string(),
-    openCount: z.number().int().min(0),
-    overdueCount: z.number().int().min(0),
-    avgSeverity: z.number().min(1).max(3),
-    insight: z.string().max(300),
-  })).min(1).max(5),
-  recurringIssues: z.array(z.object({
-    category: z.string(),
-    count: z.number().int().min(0),
-    trend: z.enum(["rising", "stable", "declining"]),
-    insight: z.string().max(300),
-  })).min(1).max(6),
-  responseTime: z.object({
-    avgDaysToResolve: z.number().min(0),
-    trend: z.enum(["improving", "stable", "worsening"]),
-    insight: z.string().max(300),
-  }),
-});
-
-export type CivicInsights = z.infer<typeof InsightSchema>;
-
-export const FALLBACK_INSIGHTS: CivicInsights = {
-  topRiskZones: [{ zone: "Unknown", openCount: 0, overdueCount: 0, avgSeverity: 1, insight: "Data unavailable." }],
-  recurringIssues: [{ category: "Unknown", count: 0, trend: "stable", insight: "Data unavailable." }],
-  responseTime: { avgDaysToResolve: 0, trend: "stable", insight: "Data unavailable." },
-};
-
 const INSIGHTS_SYSTEM_PROMPT =
   "You are a civic analytics AI for Mumbai. Analyze the provided snapshot of unresolved civic issues. " +
   "Return structured JSON identifying top risk zones, recurring issue patterns, and response time trends. " +
@@ -302,22 +237,6 @@ export async function generateInsights(snapshot: import("@/types").InsightSnapsh
     1500
   );
 }
-
-// ─── Phase 12: AI Forecasts (Zone Risk, Narrative, Deployment) ────────────────
-
-export const ZoneRiskSummarySchema = z.object({
-  summary: z.string().max(300),
-  dominantSignal: z.enum(["aqi", "firms", "citizen"]),
-  operationalNote: z.string().max(200),
-});
-
-export type ZoneRiskSummary = z.infer<typeof ZoneRiskSummarySchema>;
-
-export const FALLBACK_RISK_SUMMARY: ZoneRiskSummary = {
-  summary: "Risk summary unavailable.",
-  dominantSignal: "citizen",
-  operationalNote: "",
-};
 
 export async function generateZoneRiskSummary(
   pssBreakdown: import("@/types").PssBreakdown,
@@ -358,30 +277,6 @@ export async function generateZoneRiskSummary(
     300
   );
 }
-
-export const ForecastNarrativeSchema = z.object({
-  summary: z.string(),
-  peakHour: z.string(),
-  peakAQI: z.number(),
-  trend: z.enum(["improving", "stable", "worsening"]),
-  notablePeriods: z.array(
-    z.object({
-      period: z.string(),
-      aqi: z.number(),
-      description: z.string(),
-    })
-  ),
-});
-
-export type ForecastNarrative = z.infer<typeof ForecastNarrativeSchema>;
-
-export const FALLBACK_NARRATIVE: ForecastNarrative = {
-  summary: "Forecast narrative unavailable.",
-  peakHour: "",
-  peakAQI: 0,
-  trend: "stable",
-  notablePeriods: [],
-};
 
 export async function generateForecastNarrative(
   zoneName: string,
@@ -428,20 +323,6 @@ export async function generateForecastNarrative(
     500
   );
 }
-
-export const DeploymentRecommendationSchema = z.object({
-  resourceType: z.string(),
-  rationale: z.string().max(500),
-  estimatedPriority: z.enum(["high", "medium"]),
-});
-
-export type DeploymentRecommendation = z.infer<typeof DeploymentRecommendationSchema>;
-
-export const FALLBACK_RECOMMENDATION: DeploymentRecommendation = {
-  resourceType: "",
-  rationale: "Recommendation unavailable.",
-  estimatedPriority: "medium",
-};
 
 export async function generateDeploymentRecommendation(context: {
   zoneName: string;

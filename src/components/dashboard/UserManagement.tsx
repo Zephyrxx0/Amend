@@ -46,7 +46,7 @@ export function UserManagement() {
   }
 
   if (error) {
-    return <p className="text-sm text-stone-500">Couldn&apos;t load user list. Refresh the page.</p>;
+    return <p className="text-sm text-zinc-500">Couldn&apos;t load user list. Refresh the page.</p>;
   }
 
   return (
@@ -72,20 +72,20 @@ export function UserManagement() {
             ))
           ) : !data || data.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={5} className="text-center py-8 text-sm text-stone-500">
+              <TableCell colSpan={5} className="text-center py-8 text-sm text-zinc-500">
                 No citizens to promote.
               </TableCell>
             </TableRow>
           ) : (
             data.map((user) => (
               <TableRow key={user.id}>
-                <TableCell className="text-sm text-stone-900">{user.name ?? "—"}</TableCell>
-                <TableCell className="text-xs text-stone-600">{user.email}</TableCell>
-                <TableCell className="text-xs text-stone-500">
+                <TableCell className="text-sm text-white">{user.name ?? "—"}</TableCell>
+                <TableCell className="text-xs text-zinc-400">{user.email}</TableCell>
+                <TableCell className="text-xs text-zinc-500">
                   {format(new Date(user.createdAt), "dd MMM yy")}
                 </TableCell>
                 <TableCell>
-                  <span className="text-xs bg-stone-100 text-stone-600 px-1.5 py-0.5 rounded">
+                  <span className="text-xs bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded">
                     {user.role}
                   </span>
                 </TableCell>

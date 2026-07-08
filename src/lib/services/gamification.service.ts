@@ -191,10 +191,11 @@ export async function getLeaderboard(
 
 // ─── User profile ─────────────────────────────────────────────────────────────
 
-export async function getUserProfile(userId: string): Promise<{ xp: number; badges: { name: string; icon: string }[] } | null> {
+export async function getUserProfile(userId: string): Promise<{ role: string; xp: number; badges: { name: string; icon: string }[] } | null> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
+      role: true,
       xp: true,
       userBadges: { include: { badge: { select: { name: true, icon: true } } } },
     },
@@ -202,6 +203,7 @@ export async function getUserProfile(userId: string): Promise<{ xp: number; badg
 
   if (!user) return null;
   return {
+    role: user.role,
     xp: user.xp,
     badges: user.userBadges.map((ub) => ({ name: ub.badge.name, icon: ub.badge.icon })),
   };

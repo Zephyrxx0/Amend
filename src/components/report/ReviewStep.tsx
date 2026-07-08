@@ -22,9 +22,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScanningOverlay } from "./ScanningOverlay";
 import { categorizePhoto } from "@/lib/services/ai.service";
-import type { AIResult } from "@/lib/services/ai.service";
+import type { AIResult } from "@/lib/services/ai.types";
 
-// UI-SPEC lines 648-657: category icon mapping
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   Pothole: <Construction className="h-4 w-4" />,
   Streetlight: <Lightbulb className="h-4 w-4" />,
@@ -44,9 +43,9 @@ const CATEGORIES = [
 ] as const;
 
 const SEVERITY_DOTS: Record<string, string> = {
-  Low: "bg-green-500",
-  Medium: "bg-amber-500",
-  High: "bg-red-500",
+  Low: "bg-emerald-500",
+  Medium: "bg-primary",
+  High: "bg-destructive",
 };
 
 interface ReviewStepProps {
@@ -72,14 +71,11 @@ export function ReviewStep({
   const skipTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
-    // Show "Skip AI" after 2 seconds (D-09)
     skipTimerRef.current = setTimeout(() => setShowSkip(true), 2000);
 
-    // Convert photo to base64 and call Gemini
     const reader = new FileReader();
     reader.onload = async () => {
       const dataUrl = reader.result as string;
-      // data:image/jpeg;base64,<data>
       const [header, base64] = dataUrl.split(",");
       const mimeType = header.match(/:(.*?);/)?.[1] ?? "image/jpeg";
 
@@ -102,42 +98,40 @@ export function ReviewStep({
     onAiResult({ category: "" as AIResult["category"], severity: "Medium", description: "" });
   }
 
-  const hasContent = category || description;
+  const hasContent = category.length > 0;
 
   return (
-    <div className="flex flex-col gap-4 p-4 h-full overflow-y-auto">
+    <div className="flex h-full flex-col gap-4 overflow-y-auto p-4">
       {/* Photo + scanning overlay */}
-      <div className="relative w-[120px] h-[90px] flex-shrink-0">
+      <div className="relative h-[90px] w-[120px] flex-shrink-0">
         <img
           src={photoPreview}
           alt="Issue photo"
-          className="w-full h-full object-cover rounded-lg border border-stone-200"
+          className="h-full w-full border-2 border-border object-cover"
         />
         <ScanningOverlay visible={scanning} />
       </div>
 
       {scanning ? (
-        /* Skeleton placeholders during AI processing */
         <div className="flex flex-col gap-3" aria-live="polite">
-          <Skeleton className="h-8 w-48 bg-amber-200" />
-          <Skeleton className="h-8 w-28 bg-amber-200" />
-          <Skeleton className="h-16 w-full bg-amber-200" />
+          <Skeleton className="h-8 w-48 bg-muted" />
+          <Skeleton className="h-8 w-28 bg-muted" />
+          <Skeleton className="h-16 w-full bg-muted" />
           {showSkip && (
             <button
               onClick={handleSkip}
-              className="text-xs text-amber-600 hover:text-amber-700 self-start"
+              className="self-start text-xs font-bold uppercase tracking-wider text-primary hover:underline"
             >
               Skip AI &amp; fill manually
             </button>
           )}
         </div>
       ) : (
-        /* Editable form fields */
-        <div className="flex flex-col gap-3 flex-1">
+        <div className="flex flex-1 flex-col gap-3">
           {/* Category */}
           <div>
-            <label className="text-xs text-stone-500 mb-1 block">Category</label>
-            <Select value={category || null} onValueChange={(v) => setCategory(v as string)}>
+            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Category</label>
+            <Select value={category} onValueChange={(v) => setCategory(v as string)}>
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
@@ -156,7 +150,7 @@ export function ReviewStep({
 
           {/* Severity */}
           <div>
-            <label className="text-xs text-stone-500 mb-1 block">Severity</label>
+            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Severity</label>
             <Select value={severity} onValueChange={(v) => setSeverity(v as "Low" | "Medium" | "High")}>
               <SelectTrigger className="w-full">
                 <SelectValue />
@@ -165,7 +159,7 @@ export function ReviewStep({
                 {(["Low", "Medium", "High"] as const).map((s) => (
                   <SelectItem key={s} value={s}>
                     <span className="flex items-center gap-2">
-                      <span className={`h-2 w-2 rounded-full ${SEVERITY_DOTS[s]}`} />
+                      <span className={`h-2 w-2 ${SEVERITY_DOTS[s]}`} />
                       {s}
                     </span>
                   </SelectItem>
@@ -176,7 +170,7 @@ export function ReviewStep({
 
           {/* Description */}
           <div>
-            <label className="text-xs text-stone-500 mb-1 block">Description</label>
+            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Description</label>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -185,16 +179,16 @@ export function ReviewStep({
               maxLength={200}
               className="resize-none text-sm"
             />
-            <p className="text-xs text-stone-400 mt-0.5 text-right">{description.length}/200</p>
+            <p className="mt-0.5 text-right text-xs text-muted-foreground">{description.length}/200</p>
           </div>
         </div>
       )}
 
       {/* Navigation */}
       {!scanning && (
-        <div className="flex justify-between items-center mt-auto">
-          <Button variant="outline" onClick={onBack} className="text-stone-950">
-            <ChevronLeft className="h-4 w-4 mr-1" />
+        <div className="mt-auto flex items-center justify-between">
+          <Button variant="outline" onClick={onBack} className="border-2 border-border font-bold uppercase tracking-widest text-foreground hover:bg-muted">
+            <ChevronLeft className="mr-1 h-4 w-4" />
             Back
           </Button>
           <Button
@@ -203,7 +197,7 @@ export function ReviewStep({
               onNext();
             }}
             disabled={!hasContent}
-            className="bg-amber-500 hover:bg-amber-600 text-white font-semibold"
+            className="border-2 border-primary bg-primary font-bold uppercase tracking-widest text-primary-foreground hover:bg-primary/90"
           >
             Next
           </Button>

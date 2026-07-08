@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { generateForecastNarrativeAction } from "@/app/actions/forecasts";
-import type { ForecastNarrative as ForecastNarrativeResult } from "@/lib/services/ai.service";
+import type { ForecastNarrative as ForecastNarrativeResult } from "@/lib/services/ai.types";
 
 interface ForecastNarrativeProps {
   selectedZoneId: string | null;

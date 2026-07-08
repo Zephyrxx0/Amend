@@ -34,12 +34,12 @@ export default function RepairerPage() {
   // Auth guard: unauthenticated (D-10)
   if (!loading && !user) {
     return (
-      <div className="min-h-screen bg-stone-50 grid place-items-center">
-        <div className="text-center max-w-md px-6">
-          <p className="text-sm text-stone-700 mb-2">
+      <div className="min-h-screen bg-black text-white grid place-items-center font-mono">
+        <div className="text-center max-w-md px-6 p-8 border-4 border-white">
+          <p className="text-lg font-bold uppercase tracking-widest text-zinc-300 mb-4">
             Sign in as a repairer to access this page.
           </p>
-          <a href="/" className="text-sm text-amber-600 underline underline-offset-2 hover:text-amber-700">
+          <a href="/" className="text-sm text-white bg-white/10 hover:bg-white hover:text-black px-4 py-2 uppercase tracking-wider font-bold transition-colors">
             Go to sign in
           </a>
         </div>
@@ -50,12 +50,12 @@ export default function RepairerPage() {
   // Role guard: wrong role (D-10)
   if (!loading && user && user.role !== "REPAIRER" && user.role !== "ADMIN") {
     return (
-      <div className="min-h-screen bg-stone-50 grid place-items-center">
-        <div className="text-center max-w-md px-6">
-          <p className="text-sm text-stone-700 mb-2">
-            Repairer access required — your role: {user.role === "CITIZEN" ? "Citizen" : user.role}
+      <div className="min-h-screen bg-black text-white grid place-items-center font-mono">
+        <div className="text-center max-w-md px-6 p-8 border-4 border-white">
+          <p className="text-lg font-bold uppercase tracking-widest text-zinc-300 mb-4">
+            Repairer access required<br/><span className="text-sm text-zinc-500">your role: {user.role === "CITIZEN" ? "Citizen" : user.role}</span>
           </p>
-          <a href="/" className="text-sm text-amber-600 underline underline-offset-2 hover:text-amber-700">
+          <a href="/" className="text-sm text-white bg-white/10 hover:bg-white hover:text-black px-4 py-2 uppercase tracking-wider font-bold transition-colors">
             Back to map
           </a>
         </div>
@@ -64,37 +64,37 @@ export default function RepairerPage() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <div className="max-w-2xl mx-auto px-6 pt-16 pb-4">
-        <h1 className="text-xl font-semibold text-stone-900">Repair Queue</h1>
-        <p className="text-sm text-stone-500 mt-1">Issues awaiting repair in your city</p>
+    <div className="min-h-screen bg-black text-white font-mono">
+      <div className="max-w-7xl mx-auto px-6 pt-16 pb-4">
+        <h1 className="text-2xl font-bold uppercase tracking-widest text-white border-b-2 border-white pb-2">Repair Queue</h1>
+        <p className="text-sm text-zinc-400 mt-2 uppercase tracking-wide">Issues awaiting repair in your city</p>
       </div>
 
-      <div className="max-w-2xl mx-auto px-6 pb-4">
+      <div className="max-w-7xl mx-auto px-6 pb-4">
         <div className="flex items-center justify-between gap-4 flex-wrap">
-          <Tabs value={sort} onValueChange={(v) => setSort(v as "overdue" | "severity")}>
-            <TabsList>
-              <TabsTrigger value="overdue">Overdue First</TabsTrigger>
-              <TabsTrigger value="severity">By Severity</TabsTrigger>
+          <Tabs value={sort} onValueChange={(v) => setSort(v as "overdue" | "severity")} className="dark">
+            <TabsList className="bg-zinc-900 border-2 border-zinc-700 rounded-none">
+              <TabsTrigger value="overdue" className="rounded-none uppercase tracking-widest text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-black">Overdue First</TabsTrigger>
+              <TabsTrigger value="severity" className="rounded-none uppercase tracking-widest text-xs font-bold data-[state=active]:bg-white data-[state=active]:text-black">By Severity</TabsTrigger>
             </TabsList>
           </Tabs>
 
           <Select value={zone} onValueChange={(v) => setZone(v ?? "All Zones")}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-[180px] bg-black text-white border-2 border-white rounded-none font-bold uppercase tracking-widest text-xs">
               <SelectValue placeholder="All Zones" />
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="All Zones">All Zones</SelectItem>
+            <SelectContent className="bg-black text-white border-2 border-white rounded-none">
+              <SelectItem value="All Zones" className="focus:bg-zinc-800 uppercase tracking-widest text-xs">All Zones</SelectItem>
               {MUMBAI_ZONES.map((z) => (
-                <SelectItem key={z} value={z}>{z}</SelectItem>
+                <SelectItem key={z} value={z} className="focus:bg-zinc-800 uppercase tracking-widest text-xs">{z}</SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-6">
-        <div className="bg-white rounded-lg border shadow-sm">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="bg-black border-2 border-white/20 rounded-none shadow-none">
           <RepairerQueueTable
             data={data}
             isLoading={isLoading}

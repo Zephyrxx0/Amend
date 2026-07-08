@@ -27,13 +27,13 @@ export function CivicHealthScore({ scores, isLoading }: CivicHealthScoreProps) {
             return (
               <div
                 key={zone.zone}
-                className={`bg-white rounded-lg border border-l-4 ${styles.border} p-4`}
+                className={`bg-black border-2 border-white/20 rounded-none border-l-4 ${styles.border} p-4`}
               >
-                <p className="text-xs text-stone-500">{zone.zone}</p>
+                <p className="text-xs text-zinc-500">{zone.zone}</p>
                 <p className={`text-2xl font-semibold mt-1 ${styles.text}`}>{zone.score}</p>
                 <p className={`text-xs font-medium mt-0.5 ${styles.text}`}>{zone.label}</p>
                 {zone.openCount === 0 && (
-                  <p className="text-xs text-stone-400 mt-1">No issues</p>
+                  <p className="text-xs text-zinc-600 mt-1">No issues</p>
                 )}
               </div>
             );

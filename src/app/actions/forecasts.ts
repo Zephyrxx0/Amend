@@ -5,14 +5,13 @@ import {
   generateZoneRiskSummary,
   generateForecastNarrative,
   generateDeploymentRecommendation,
-  FALLBACK_NARRATIVE,
-  DeploymentRecommendationSchema
 } from "@/lib/services/ai.service";
+import { FALLBACK_NARRATIVE, DeploymentRecommendationSchema } from "@/lib/services/ai.types";
 import type {
   ZoneRiskSummary,
   ForecastNarrative,
   DeploymentRecommendation
-} from "@/lib/services/ai.service";
+} from "@/lib/services/ai.types";
 import { computePss } from "@/lib/services/pss.service";
 import { getZoneAnalytics } from "@/lib/services/analytics.service";
 import { getLatestSensorData } from "@/lib/services/sensor.service";

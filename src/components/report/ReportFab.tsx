@@ -23,13 +23,12 @@ export function ReportFab({ onClick, visible }: ReportFabProps) {
       aria-label={label}
       className={`
         fixed bottom-6 right-6 z-20
-        flex items-center gap-2 rounded-full
-        bg-amber-500 px-5 py-3.5
-        text-sm font-medium text-white
-        shadow-lg shadow-amber-500/25
-        transition-all duration-300
-        hover:bg-amber-600 hover:shadow-amber-500/40
-        focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 outline-none
+        flex items-center gap-2
+        border-2 border-primary bg-primary px-5 py-3.5
+        text-sm font-bold uppercase tracking-widest text-primary-foreground
+        transition-colors duration-150
+        hover:bg-primary/90
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
         md:bottom-8 md:right-8
         ${visible ? "scale-100 opacity-100" : "scale-0 opacity-0 pointer-events-none"}
       `}

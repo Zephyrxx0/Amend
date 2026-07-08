@@ -19,12 +19,12 @@ export function AdminStatsGrid({ stats, isLoading }: AdminStatsGridProps) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
       {CARDS.map((card) => (
-        <div key={card.key} className="bg-white rounded-lg border p-4">
-          <p className="text-xs text-stone-500">{card.label}</p>
+        <div key={card.key} className="bg-black border-2 border-white/20 rounded-none p-4">
+          <p className="text-xs text-zinc-500">{card.label}</p>
           {isLoading ? (
             <Skeleton className="h-8 w-16 mt-1" />
           ) : (
-            <p className="text-2xl font-semibold text-stone-900 mt-1">
+            <p className="text-2xl font-semibold text-white mt-1">
               {card.key === "avgResolutionDays"
                 ? stats?.avgResolutionDays != null
                   ? `${stats.avgResolutionDays.toFixed(1)}d`

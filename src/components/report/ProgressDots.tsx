@@ -31,21 +31,21 @@ export function ProgressDots({ current }: ProgressDotsProps) {
         return (
           <div key={step.key} className="flex flex-col items-center gap-1">
             <div
-              className={`h-2 w-2 rounded-full transition-transform duration-200 ${
+              className={`h-2 w-2 transition-transform duration-200 ${
                 isActive
-                  ? "bg-amber-500 scale-110"
+                  ? "scale-110 bg-primary"
                   : isCompleted
-                  ? "bg-stone-500"
-                  : "bg-stone-300"
+                  ? "bg-muted-foreground"
+                  : "bg-border"
               }`}
             />
             <span
-              className={`text-xs ${
+              className={`text-xs font-bold uppercase tracking-wider ${
                 isActive
-                  ? "font-semibold text-amber-600"
+                  ? "text-primary"
                   : isCompleted
-                  ? "font-normal text-stone-500"
-                  : "font-normal text-stone-400"
+                  ? "text-muted-foreground"
+                  : "text-muted-foreground"
               }`}
             >
               {step.label}

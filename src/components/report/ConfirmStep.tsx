@@ -32,7 +32,6 @@ export function ConfirmStep({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  // Fetch nearby issues on mount
   useEffect(() => {
     const url = `/api/issues/nearby?lat=${lat}&lng=${lng}&radius=100${categoryName ? `&categoryId=${encodeURIComponent(categoryName)}` : ""}`;
     fetch(url)
@@ -55,7 +54,7 @@ export function ConfirmStep({
       onSubmitted(result.data);
     } else {
       setSubmitError(
-        "Couldn't submit your report. Check your connection and try again."
+        result.error || "Couldn't submit your report. Check your connection and try again."
       );
       setSubmitting(false);
     }
@@ -64,17 +63,17 @@ export function ConfirmStep({
   const sameCategory = nearby?.filter((i) => i.category.name === categoryName) ?? [];
 
   return (
-    <div className="flex flex-col gap-4 p-4 h-full overflow-y-auto">
+    <div className="flex h-full flex-col gap-4 overflow-y-auto p-4">
       {/* Summary card */}
-      <div className="rounded-lg bg-stone-50 border border-stone-200 p-3">
-        <p className="text-sm font-semibold text-stone-900 line-clamp-1">{formData.title || categoryName}</p>
-        <div className="flex items-center gap-2 mt-1">
-          <span className="text-xs text-stone-500">{categoryName}</span>
-          <span className="text-xs text-stone-400">·</span>
-          <span className="text-xs text-stone-500">{formData.severity}</span>
+      <div className="border-2 border-border bg-card p-3">
+        <p className="line-clamp-1 text-sm font-bold text-foreground">{formData.title || categoryName}</p>
+        <div className="mt-1 flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">{categoryName}</span>
+          <span className="text-xs text-muted-foreground">·</span>
+          <span className="text-xs text-muted-foreground">{formData.severity}</span>
         </div>
         {formData.description && (
-          <p className="text-xs text-stone-600 mt-1 line-clamp-2">{formData.description}</p>
+          <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{formData.description}</p>
         )}
       </div>
 
@@ -83,36 +82,36 @@ export function ConfirmStep({
         <div className="flex flex-col gap-2">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex items-center gap-2">
-              <Skeleton className="h-6 w-6 rounded-full" />
+              <Skeleton className="h-6 w-6 bg-muted" />
               <div className="flex-1">
-                <Skeleton className="h-3 w-3/4 mb-1" />
-                <Skeleton className="h-2.5 w-1/3" />
+                <Skeleton className="mb-1 h-3 w-3/4 bg-muted" />
+                <Skeleton className="h-2.5 w-1/3 bg-muted" />
               </div>
             </div>
           ))}
         </div>
       ) : nearby && nearby.length > 0 ? (
         <div>
-          <div className="flex items-center gap-1.5 mb-2">
-            <AlertTriangle className="h-4 w-4 text-amber-500 flex-shrink-0" />
-            <p className="text-xs text-stone-700">
+          <div className="mb-2 flex items-center gap-1.5">
+            <AlertTriangle className="h-4 w-4 flex-shrink-0 text-primary" />
+            <p className="text-xs font-medium text-foreground">
               {sameCategory.length > 0
                 ? `${nearby.length} issues nearby (${sameCategory.length} same category). Still report yours?`
                 : `${nearby.length} issues nearby. Still report yours?`}
             </p>
           </div>
           <div
-            className="max-h-[180px] overflow-y-auto flex flex-col gap-2"
+            className="flex max-h-[180px] flex-col gap-2 overflow-y-auto"
             style={{ maskImage: "linear-gradient(to bottom, black 70%, transparent 100%)" }}
           >
             {nearby.slice(0, 6).map((issue) => (
               <div key={issue.id} className="flex items-center gap-2">
-                <div className="h-6 w-6 rounded-full bg-stone-100 flex items-center justify-center flex-shrink-0">
+                <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center bg-muted">
                   <span className="text-[10px]">⚠</span>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-stone-900 line-clamp-1">{issue.title}</p>
-                  <p className="text-[10px] text-stone-500">
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-1 text-xs font-medium text-foreground">{issue.title}</p>
+                  <p className="text-[10px] text-muted-foreground">
                     {formatDistanceToNow(new Date(issue.createdAt), { addSuffix: true })}
                   </p>
                 </div>
@@ -122,30 +121,30 @@ export function ConfirmStep({
         </div>
       ) : (
         nearby !== null && (
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-muted-foreground">
             No issues nearby. You&apos;re the first to report here.
           </p>
         )
       )}
 
       {submitError && (
-        <p className="text-xs text-red-600" role="alert">{submitError}</p>
+        <p className="text-xs text-destructive" role="alert">{submitError}</p>
       )}
 
       {/* Navigation */}
-      <div className="flex justify-between items-center mt-auto">
-        <Button variant="outline" onClick={onBack} disabled={submitting} className="text-stone-950">
-          <ChevronLeft className="h-4 w-4 mr-1" />
+      <div className="mt-auto flex items-center justify-between">
+        <Button variant="outline" onClick={onBack} disabled={submitting} className="border-2 border-border font-bold uppercase tracking-widest text-foreground hover:bg-muted">
+          <ChevronLeft className="mr-1 h-4 w-4" />
           Back
         </Button>
         <Button
           onClick={handleSubmit}
           disabled={submitting}
-          className="bg-amber-500 hover:bg-amber-600 text-white font-semibold"
+          className="border-2 border-primary bg-primary font-bold uppercase tracking-widest text-primary-foreground hover:bg-primary/90"
         >
           {submitting ? (
             <>
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Submitting...
             </>
           ) : (

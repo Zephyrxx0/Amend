@@ -73,10 +73,10 @@ export function ComplaintLetterSheet({ issueId, open, onOpenChange }: ComplaintL
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="max-h-[60vh] overflow-y-auto bg-white rounded-t-xl"
+        className="max-h-[60vh] overflow-y-auto bg-black rounded-none border-t-2 border-x-2 border-white/20"
       >
         {/* Amber accent bar */}
-        <div className="h-1 bg-amber-500 w-full rounded-t-xl -mt-1 mb-4" />
+        <div className="h-1 bg-amber-500 w-full rounded-none border-t-2 border-x-2 border-white/20 -mt-1 mb-4" />
 
         <SheetHeader className="mb-4">
           <SheetTitle>Complaint Letter</SheetTitle>
@@ -89,8 +89,8 @@ export function ComplaintLetterSheet({ issueId, open, onOpenChange }: ComplaintL
 
         {letter && !loading && (
           <div className="space-y-4">
-            <p className="text-sm font-semibold text-stone-900">{letter.subject}</p>
-            <pre className="whitespace-pre-wrap text-sm text-stone-700 font-sans leading-relaxed max-h-40 overflow-y-auto bg-stone-50 p-3 rounded-lg">
+            <p className="text-sm font-semibold text-white">{letter.subject}</p>
+            <pre className="whitespace-pre-wrap text-sm text-zinc-300 font-sans leading-relaxed max-h-40 overflow-y-auto bg-zinc-900 p-3 rounded-lg">
               {letter.body}
             </pre>
             <div className="flex gap-2 pt-1">
@@ -116,7 +116,7 @@ export function ComplaintLetterSheet({ issueId, open, onOpenChange }: ComplaintL
 
         {error && !loading && (
           <div className="text-center py-4">
-            <p className="text-sm text-stone-500">
+            <p className="text-sm text-zinc-500">
               Couldn&apos;t generate a letter. A template version is available below.
             </p>
             <Button
