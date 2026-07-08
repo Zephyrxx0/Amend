@@ -21,7 +21,7 @@ export async function getDeployments(zoneId?: string | null): Promise<Deployment
       },
       orderBy: { dispatchedAt: 'desc' },
     });
-    return deployments as unknown as DeploymentWithAlert[];
+    return deployments;
   } catch (error) {
     logError('Failed to get deployments', error as Error);
     throw error;

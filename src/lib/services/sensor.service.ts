@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '@/lib/db';
 
 const GOOGLE_AQI_API_KEY = process.env.GOOGLE_AQI_API_KEY || '';
 const FIRMS_MAP_KEY = process.env.FIRMS_MAP_KEY || '';
@@ -51,7 +49,7 @@ export async function fetchAndCacheAQI(zoneId: string, lat: number, lng: number)
     const data = await res.json();
     
     // Fallback AQI parsing logic based on standard response
-    const aqiIndex = data.indexes?.find((i: any) => i.code === 'uaqi');
+    const aqiIndex = data.indexes?.find((i: { code: string; aqi?: number }) => i.code === 'uaqi');
     const aqi = aqiIndex?.aqi ?? 0;
 
     await prisma.airQualityReading.create({
@@ -69,7 +67,7 @@ export async function fetchAndCacheAQI(zoneId: string, lat: number, lng: number)
   }
 }
 
-export async function fetchAndCacheFIRMS(zoneId: string, lat: number, lng: number, radius: number) {
+export async function fetchAndCacheFIRMS(zoneId: string, lat: number, lng: number) {
   try {
     // Note: NASA FIRMS area API (simplified bounding box or circular)
     // Here we approximate a bounding box fetch or point fetch. 

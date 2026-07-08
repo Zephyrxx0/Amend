@@ -3,14 +3,18 @@ import webpush from "web-push";
 import { prisma } from "@/lib/db";
 import { logError } from "@/lib/logger";
 
-const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "dummy_public_key_that_is_at_least_this_long_so_it_works";
-const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY || "dummy_private_key_that_is_long_enough_to_be_valid_base64_string";
+const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
 
-if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
+if (process.env.NODE_ENV === "production" && (!vapidPublicKey || !vapidPrivateKey)) {
+  console.warn("Missing VAPID keys in production environment. Web push deliveries will fail.");
+}
+
+if (vapidPublicKey && vapidPrivateKey) {
   webpush.setVapidDetails(
     "mailto:admin@amend.app",
-    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-    process.env.VAPID_PRIVATE_KEY
+    vapidPublicKey,
+    vapidPrivateKey
   );
 }
 
@@ -35,8 +39,9 @@ async function sendToSubscription(
       TTL: 86400,
       urgency: "high",
     });
-  } catch (error: any) {
-    if (error.statusCode === 410 || error.statusCode === 404) {
+  } catch (error: unknown) {
+    const err = error as { statusCode?: number };
+    if (err.statusCode === 410 || err.statusCode === 404) {
       console.log(`[notif.service] Removed expired subscription: ${id}`);
       await prisma.pushSubscription.delete({ where: { id } }).catch((err) => {
         logError("[notif.service] failed to delete expired subscription", err);

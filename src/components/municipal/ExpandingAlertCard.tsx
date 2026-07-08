@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { AlertActionButtons } from "./AlertActionButtons";
 import { formatDistanceToNow } from "date-fns";
 import type { ActiveAlert } from "@/types";

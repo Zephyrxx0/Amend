@@ -16,13 +16,12 @@ import type {
 import { computePss } from "@/lib/services/pss.service";
 import { getZoneAnalytics } from "@/lib/services/analytics.service";
 import { getLatestSensorData } from "@/lib/services/sensor.service";
-import { getZoneSummary } from "@/lib/services/zone.service";
 import { prisma } from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { aiLimiter } from "@/lib/rate-limit";
-import type { ZoneRiskSummaryResult, ForecastNarrativeResult, DeploymentRecommendationResult } from "@/types";
+import type { ActionResponse } from "@/types";
 
-export async function generateZoneRiskSummaryAction(zoneId: string): Promise<ZoneRiskSummary> {
+export async function generateZoneRiskSummaryAction(zoneId: string): Promise<ActionResponse<ZoneRiskSummary>> {
   const user = await getCurrentUser();
   if (!user?.id || user.role !== "ADMIN") {
     throw new Error("Unauthorized");
@@ -39,13 +38,13 @@ export async function generateZoneRiskSummaryAction(zoneId: string): Promise<Zon
       throw new Error("Zone not found");
     }
 
-    return await generateZoneRiskSummary(result.breakdown, result.pss, zone.name);
+    return { success: true, data: await generateZoneRiskSummary(result.breakdown, result.pss, zone.name) };
   } catch (err) {
-    throw new Error((err as Error).message);
+    return { success: false, error: (err as Error).message };
   }
 }
 
-export async function generateForecastNarrativeAction(zoneId: string): Promise<ForecastNarrative> {
+export async function generateForecastNarrativeAction(zoneId: string): Promise<ActionResponse<ForecastNarrative>> {
   const user = await getCurrentUser();
   if (!user?.id || user.role !== "ADMIN") {
     throw new Error("Unauthorized");
@@ -53,7 +52,7 @@ export async function generateForecastNarrativeAction(zoneId: string): Promise<F
 
   const { allowed } = await aiLimiter.check("forecast-narrative");
   if (!allowed) {
-    return FALLBACK_NARRATIVE;
+    return { success: true, data: FALLBACK_NARRATIVE };
   }
 
   try {
@@ -64,16 +63,16 @@ export async function generateForecastNarrativeAction(zoneId: string): Promise<F
     });
 
     if (!zone) {
-      return FALLBACK_NARRATIVE;
+      return { success: true, data: FALLBACK_NARRATIVE };
     }
 
-    return await generateForecastNarrative(zone.name, data.aqiReadings);
+    return { success: true, data: await generateForecastNarrative(zone.name, data.aqiReadings) };
   } catch (err) {
-    return FALLBACK_NARRATIVE;
+    return { success: false, error: (err as Error).message };
   }
 }
 
-export async function generateDeploymentRecommendationAction(alertId: string): Promise<DeploymentRecommendation | null> {
+export async function generateDeploymentRecommendationAction(alertId: string): Promise<ActionResponse<DeploymentRecommendation | null>> {
   const user = await getCurrentUser();
   if (!user?.id || user.role !== "ADMIN") {
     throw new Error("Unauthorized");
@@ -94,7 +93,7 @@ export async function generateDeploymentRecommendationAction(alertId: string): P
     if (ageMs < 60 * 60 * 1000 && alert.recommendation) {
       const parsed = DeploymentRecommendationSchema.safeParse(alert.recommendation);
       if (parsed.success) {
-        return parsed.data;
+        return { success: true, data: parsed.data as DeploymentRecommendation };
       }
     }
   }
@@ -131,7 +130,7 @@ export async function generateDeploymentRecommendationAction(alertId: string): P
           recommendationGeneratedAt: new Date()
         }
       });
-      return validatedResult.data;
+      return { success: true, data: validatedResult.data };
     } else {
       await prisma.municipalAlert.update({
         where: { id: alertId },
@@ -140,9 +139,9 @@ export async function generateDeploymentRecommendationAction(alertId: string): P
           recommendationGeneratedAt: new Date()
         }
       });
-      return recommendation;
+      return { success: true, data: recommendation };
     }
   } catch (err) {
-    throw new Error((err as Error).message);
+    return { success: false, error: (err as Error).message };
   }
 }

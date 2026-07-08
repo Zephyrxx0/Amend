@@ -7,6 +7,69 @@ import { z } from "zod";
 // T-02-04: GEMINI_API_KEY server-only — "use server" prevents client bundling
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
+/** Strip markdown code fences Gemini sometimes wraps JSON in (Pitfall #1) */
+function stripCodeFences(text: string): string {
+  return text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
+}
+
+/** Exponential backoff retry (AI-03 rate limit handling) */
+async function withRetry<T>(
+  fn: () => Promise<T>,
+  maxRetries = 3
+): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      if (attempt < maxRetries) {
+        const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+        await new Promise((r) => setTimeout(r, delay));
+      }
+    }
+  }
+  throw lastError;
+}
+
+/** Generic Gemini wrapper to deduplicate logic */
+async function callGemini<T>(
+  model: string,
+  systemInstruction: string,
+  geminiSchema: Record<string, unknown>,
+  zodSchema: z.ZodType<T>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  contents: any[],
+  fallback: T,
+  temperature?: number,
+  maxOutputTokens?: number
+): Promise<T> {
+  try {
+    const result = await withRetry(() =>
+      ai.models.generateContent({
+        model,
+        config: {
+          responseMimeType: "application/json",
+          responseJsonSchema: geminiSchema,
+          systemInstruction,
+          temperature,
+          maxOutputTokens,
+        },
+        contents,
+      })
+    );
+    const text = result.text ?? "";
+    const parsed = JSON.parse(stripCodeFences(text));
+    const validated = zodSchema.safeParse(parsed);
+    if (validated.success) return validated.data;
+    logError("[ai.service] callGemini Zod validation failed:", validated.error);
+    return fallback;
+  } catch (err) {
+    logError("[ai.service] callGemini failed:", err);
+    return fallback;
+  }
+}
+
 // ─── Phase 3: Photo Comparison (AI-06) ─────────────────────────────────────────
 
 export const PhotoComparisonSchema = z.object({
@@ -23,59 +86,40 @@ export const COMPARISON_FALLBACK: PhotoComparisonResult = {
   explanation: "AI comparison unavailable.",
 };
 
-/**
- * Compare original and resolution photos to verify the civic issue was fixed.
- * AI is advisory per D-09 — the repairer always has final say.
- * Never throws — returns COMPARISON_FALLBACK on any failure (AI-06).
- */
 export async function comparePhotos(
   beforeBase64: string,
   afterBase64: string,
   beforeMime = "image/jpeg",
   afterMime = "image/jpeg"
 ): Promise<PhotoComparisonResult> {
-  try {
-    const result = await ai.models.generateContent({
-      model: "gemini-2.5-flash", // fallback to "gemini-1.5-flash" if unavailable
-      config: {
-        responseMimeType: "application/json",
-        responseJsonSchema: {
-          type: Type.OBJECT,
-          properties: {
-            match: { type: Type.BOOLEAN },
-            confidence: { type: Type.STRING },
-            explanation: { type: Type.STRING },
-          },
-          propertyOrdering: ["match", "confidence", "explanation"],
-          required: ["match", "confidence", "explanation"],
-        },
-        systemInstruction:
-          "You are a civic issue verification system. Compare these two photos of the same location. " +
-          "The first photo shows a reported civic issue. The second photo was taken after a repair was attempted. " +
-          "Determine if the second photo shows the issue has been fixed. " +
-          "Respond with JSON only: match (boolean), confidence (high/medium/low), explanation (max 300 chars).",
+  return callGemini(
+    "gemini-2.5-flash",
+    "You are a civic issue verification system. Compare these two photos of the same location. " +
+    "The first photo shows a reported civic issue. The second photo was taken after a repair was attempted. " +
+    "Determine if the second photo shows the issue has been fixed. " +
+    "Respond with JSON only: match (boolean), confidence (high/medium/low), explanation (max 300 chars).",
+    {
+      type: Type.OBJECT,
+      properties: {
+        match: { type: Type.BOOLEAN },
+        confidence: { type: Type.STRING },
+        explanation: { type: Type.STRING },
       },
-      contents: [
-        {
-          parts: [
-            { text: "Has the civic issue in the BEFORE photo been fixed in the AFTER photo?" },
-            { inlineData: { mimeType: beforeMime, data: beforeBase64 } },
-            { inlineData: { mimeType: afterMime, data: afterBase64 } },
-          ],
-        },
-      ],
-    });
-
-    const text = result.text ?? "";
-    const parsed = JSON.parse(stripCodeFences(text));
-    const validated = PhotoComparisonSchema.safeParse(parsed);
-    if (validated.success) return validated.data;
-    logError("[ai.service] comparePhotos Zod failed:", validated.error.issues);
-    return COMPARISON_FALLBACK;
-  } catch (err) {
-    logError("[ai.service] comparePhotos failed:", err);
-    return COMPARISON_FALLBACK;
-  }
+      propertyOrdering: ["match", "confidence", "explanation"],
+      required: ["match", "confidence", "explanation"],
+    },
+    PhotoComparisonSchema,
+    [
+      {
+        parts: [
+          { text: "Has the civic issue in the BEFORE photo been fixed in the AFTER photo?" },
+          { inlineData: { mimeType: beforeMime, data: beforeBase64 } },
+          { inlineData: { mimeType: afterMime, data: afterBase64 } },
+        ],
+      },
+    ],
+    COMPARISON_FALLBACK
+  );
 }
 
 // ─── Phase 2: Photo Categorization (AI-01/02/03) ──────────────────────────────
@@ -102,92 +146,42 @@ export const FALLBACK_RESULT: AIResult = {
   description: "",
 };
 
-/** Strip markdown code fences Gemini sometimes wraps JSON in (Pitfall #1) */
-function stripCodeFences(text: string): string {
-  return text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
-}
-
-/** Exponential backoff retry (AI-03 rate limit handling) */
-async function withRetry<T>(
-  fn: () => Promise<T>,
-  maxRetries = 3
-): Promise<T> {
-  let lastError: unknown;
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    try {
-      return await fn();
-    } catch (err) {
-      lastError = err;
-      if (attempt < maxRetries) {
-        const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
-        await new Promise((r) => setTimeout(r, delay));
-      }
-    }
-  }
-  throw lastError;
-}
-
-/**
- * Categorize a civic issue photo using Gemini Flash.
- * Always returns AIResult — never throws (D-08: silent degradation).
- * AI-01/AI-02/AI-03: structured JSON output, Zod validation, retry on rate limit.
- */
 export async function categorizePhoto(
   imageBase64: string,
   mimeType: string
 ): Promise<AIResult> {
-  try {
-    const result = await withRetry(async () =>
-      ai.models.generateContent({
-        model: "gemini-2.5-flash", // try newer model; comment: fallback to "gemini-1.5-flash" if unavailable
-        config: {
-          responseMimeType: "application/json",
-          responseJsonSchema: {
-            type: Type.OBJECT,
-            properties: {
-              category: { type: Type.STRING },
-              severity: { type: Type.STRING },
-              description: { type: Type.STRING },
-            },
-            propertyOrdering: ["category", "severity", "description"],
-            required: ["category", "severity", "description"],
-          },
-          systemInstruction:
-            "Analyze this photo of a civic issue in Mumbai. Identify: " +
-            "1. The category (one of: Pothole, Streetlight, Garbage, Water Leakage, Illegal Dumping, Damaged Signage) " +
-            "2. The severity (Low, Medium, or High) " +
-            "3. A one-line description (max 200 characters). " +
-            "Respond with valid JSON only.",
-        },
-        contents: [
+  return callGemini(
+    "gemini-2.5-flash",
+    "Analyze this photo of a civic issue in Mumbai. Identify: " +
+    "1. The category (one of: Pothole, Streetlight, Garbage, Water Leakage, Illegal Dumping, Damaged Signage) " +
+    "2. The severity (Low, Medium, or High) " +
+    "3. A one-line description (max 200 characters). " +
+    "Respond with valid JSON only.",
+    {
+      type: Type.OBJECT,
+      properties: {
+        category: { type: Type.STRING },
+        severity: { type: Type.STRING },
+        description: { type: Type.STRING },
+      },
+      propertyOrdering: ["category", "severity", "description"],
+      required: ["category", "severity", "description"],
+    },
+    AIResultSchema,
+    [
+      {
+        parts: [
           {
-            parts: [
-              {
-                inlineData: {
-                  mimeType: mimeType || "image/jpeg",
-                  data: imageBase64,
-                },
-              },
-            ],
+            inlineData: {
+              mimeType: mimeType || "image/jpeg",
+              data: imageBase64,
+            },
           },
         ],
-      })
-    );
-
-    const text = result.text ?? "";
-    const parsed = JSON.parse(stripCodeFences(text));
-    const validated = AIResultSchema.safeParse(parsed);
-
-    if (validated.success) {
-      return validated.data;
-    }
-
-    logError("[ai.service] Zod validation failed:", validated.error.issues);
-    return FALLBACK_RESULT;
-  } catch (err) {
-    logError("[ai.service] categorizePhoto failed:", err);
-    return FALLBACK_RESULT;
-  }
+      },
+    ],
+    FALLBACK_RESULT
+  );
 }
 
 // ─── Phase 5: Complaint Letter (AI-04) ───────────────────────────────────────
@@ -221,39 +215,25 @@ export async function generateComplaintLetter(issueData: {
   location: string;
   dateReported: string;
 }): Promise<ComplaintLetter> {
-  try {
-    const result = await withRetry(() =>
-      ai.models.generateContent({
-        model: "gemini-2.5-pro",
-        config: {
-          responseMimeType: "application/json",
-          responseJsonSchema: {
-            type: Type.OBJECT,
-            properties: {
-              subject: { type: Type.STRING },
-              body: { type: Type.STRING },
-              formattedDate: { type: Type.STRING },
-            },
-            propertyOrdering: ["subject", "body", "formattedDate"],
-            required: ["subject", "body", "formattedDate"],
-          },
-          systemInstruction: COMPLAINT_LETTER_SYSTEM_PROMPT,
-          temperature: 0.7,
-          maxOutputTokens: 2048,
-        },
-        contents: [{ parts: [{ text: JSON.stringify(issueData) }] }],
-      })
-    );
-    const text = result.text ?? "";
-    const parsed = JSON.parse(stripCodeFences(text));
-    const validated = LetterSchema.safeParse(parsed);
-    if (validated.success) return validated.data;
-    logError("[ai.service] generateComplaintLetter Zod failed:", validated.error.issues);
-    return FALLBACK_LETTER;
-  } catch (err) {
-    logError("[ai.service] generateComplaintLetter failed:", err);
-    return FALLBACK_LETTER;
-  }
+  return callGemini(
+    "gemini-2.5-pro",
+    COMPLAINT_LETTER_SYSTEM_PROMPT,
+    {
+      type: Type.OBJECT,
+      properties: {
+        subject: { type: Type.STRING },
+        body: { type: Type.STRING },
+        formattedDate: { type: Type.STRING },
+      },
+      propertyOrdering: ["subject", "body", "formattedDate"],
+      required: ["subject", "body", "formattedDate"],
+    },
+    LetterSchema,
+    [{ parts: [{ text: JSON.stringify(issueData) }] }],
+    FALLBACK_LETTER,
+    0.7,
+    2048
+  );
 }
 
 // ─── Phase 5: AI Insights (AI-05) ─────────────────────────────────────────────
@@ -281,48 +261,46 @@ export const InsightSchema = z.object({
 
 export type CivicInsights = z.infer<typeof InsightSchema>;
 
+export const FALLBACK_INSIGHTS: CivicInsights = {
+  topRiskZones: [{ zone: "Unknown", openCount: 0, overdueCount: 0, avgSeverity: 1, insight: "Data unavailable." }],
+  recurringIssues: [{ category: "Unknown", count: 0, trend: "stable", insight: "Data unavailable." }],
+  responseTime: { avgDaysToResolve: 0, trend: "stable", insight: "Data unavailable." },
+};
+
 const INSIGHTS_SYSTEM_PROMPT =
   "You are a civic analytics AI for Mumbai. Analyze the provided snapshot of unresolved civic issues. " +
   "Return structured JSON identifying top risk zones, recurring issue patterns, and response time trends. " +
   "Base all insights strictly on the provided data. Be concise and actionable.";
 
 export async function generateInsights(snapshot: import("@/types").InsightSnapshot): Promise<CivicInsights> {
-  const result = await withRetry(() =>
-    ai.models.generateContent({
-      model: "gemini-2.5-pro",
-      config: {
-        responseMimeType: "application/json",
-        responseJsonSchema: {
-          type: Type.OBJECT,
-          properties: {
-            topRiskZones: { type: Type.ARRAY, items: { type: Type.OBJECT,
-              properties: { zone: { type: Type.STRING }, openCount: { type: Type.NUMBER }, overdueCount: { type: Type.NUMBER }, avgSeverity: { type: Type.NUMBER }, insight: { type: Type.STRING } },
-              required: ["zone", "openCount", "overdueCount", "avgSeverity", "insight"],
-            }},
-            recurringIssues: { type: Type.ARRAY, items: { type: Type.OBJECT,
-              properties: { category: { type: Type.STRING }, count: { type: Type.NUMBER }, trend: { type: Type.STRING }, insight: { type: Type.STRING } },
-              required: ["category", "count", "trend", "insight"],
-            }},
-            responseTime: { type: Type.OBJECT,
-              properties: { avgDaysToResolve: { type: Type.NUMBER }, trend: { type: Type.STRING }, insight: { type: Type.STRING } },
-              required: ["avgDaysToResolve", "trend", "insight"],
-            },
-          },
-          propertyOrdering: ["topRiskZones", "recurringIssues", "responseTime"],
-          required: ["topRiskZones", "recurringIssues", "responseTime"],
+  return callGemini(
+    "gemini-2.5-pro",
+    INSIGHTS_SYSTEM_PROMPT,
+    {
+      type: Type.OBJECT,
+      properties: {
+        topRiskZones: { type: Type.ARRAY, items: { type: Type.OBJECT,
+          properties: { zone: { type: Type.STRING }, openCount: { type: Type.NUMBER }, overdueCount: { type: Type.NUMBER }, avgSeverity: { type: Type.NUMBER }, insight: { type: Type.STRING } },
+          required: ["zone", "openCount", "overdueCount", "avgSeverity", "insight"],
+        }},
+        recurringIssues: { type: Type.ARRAY, items: { type: Type.OBJECT,
+          properties: { category: { type: Type.STRING }, count: { type: Type.NUMBER }, trend: { type: Type.STRING }, insight: { type: Type.STRING } },
+          required: ["category", "count", "trend", "insight"],
+        }},
+        responseTime: { type: Type.OBJECT,
+          properties: { avgDaysToResolve: { type: Type.NUMBER }, trend: { type: Type.STRING }, insight: { type: Type.STRING } },
+          required: ["avgDaysToResolve", "trend", "insight"],
         },
-        systemInstruction: INSIGHTS_SYSTEM_PROMPT,
-        temperature: 0.2,
-        maxOutputTokens: 1500,
       },
-      contents: [{ parts: [{ text: JSON.stringify(snapshot) }] }],
-    })
+      propertyOrdering: ["topRiskZones", "recurringIssues", "responseTime"],
+      required: ["topRiskZones", "recurringIssues", "responseTime"],
+    },
+    InsightSchema,
+    [{ parts: [{ text: JSON.stringify(snapshot) }] }],
+    FALLBACK_INSIGHTS,
+    0.2,
+    1500
   );
-  const text = result.text ?? "";
-  const parsed = JSON.parse(stripCodeFences(text));
-  const validated = InsightSchema.safeParse(parsed);
-  if (validated.success) return validated.data;
-  throw new Error("AI insights generation produced invalid output");
 }
 
 // ─── Phase 12: AI Forecasts (Zone Risk, Narrative, Deployment) ────────────────
@@ -346,54 +324,39 @@ export async function generateZoneRiskSummary(
   pssScore: number,
   zoneName: string
 ): Promise<ZoneRiskSummary> {
-  try {
-    const result = await withRetry(() =>
-      ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        config: {
-          responseMimeType: "application/json",
-          responseJsonSchema: {
-            type: Type.OBJECT,
-            properties: {
-              summary: { type: Type.STRING },
-              dominantSignal: { type: Type.STRING },
-              operationalNote: { type: Type.STRING },
-            },
-            propertyOrdering: ["summary", "dominantSignal", "operationalNote"],
-            required: ["summary", "dominantSignal", "operationalNote"],
-          },
-          systemInstruction:
-            "You are a civic risk analyst for Mumbai, analyze PSS breakdown for zone, identify dominant risk driver, provide 1-2 sentence brief advisory with operational note. Emphasize diagnostic style per D-02: identify WHICH signal drives the risk.",
-          temperature: 0.2,
-          maxOutputTokens: 300,
-        },
-        contents: [
+  return callGemini(
+    "gemini-2.5-flash",
+    "You are a civic risk analyst for Mumbai, analyze PSS breakdown for zone, identify dominant risk driver, provide 1-2 sentence brief advisory with operational note. Emphasize diagnostic style per D-02: identify WHICH signal drives the risk.",
+    {
+      type: Type.OBJECT,
+      properties: {
+        summary: { type: Type.STRING },
+        dominantSignal: { type: Type.STRING },
+        operationalNote: { type: Type.STRING },
+      },
+      propertyOrdering: ["summary", "dominantSignal", "operationalNote"],
+      required: ["summary", "dominantSignal", "operationalNote"],
+    },
+    ZoneRiskSummarySchema,
+    [
+      {
+        parts: [
           {
-            parts: [
-              {
-                text: JSON.stringify({
-                  zoneName,
-                  pssScore,
-                  citizen: pssBreakdown.citizen,
-                  aqi: pssBreakdown.aqi,
-                  firms: pssBreakdown.firms,
-                }),
-              },
-            ],
+            text: JSON.stringify({
+              zoneName,
+              pssScore,
+              citizen: pssBreakdown.citizen,
+              aqi: pssBreakdown.aqi,
+              firms: pssBreakdown.firms,
+            }),
           },
         ],
-      })
-    );
-    const text = result.text ?? "";
-    const parsed = JSON.parse(stripCodeFences(text));
-    const validated = ZoneRiskSummarySchema.safeParse(parsed);
-    if (validated.success) return validated.data;
-    logError("[ai.service] generateZoneRiskSummary Zod failed:", validated.error.issues);
-    return FALLBACK_RISK_SUMMARY;
-  } catch (err) {
-    logError("[ai.service] generateZoneRiskSummary failed:", err);
-    return FALLBACK_RISK_SUMMARY;
-  }
+      },
+    ],
+    FALLBACK_RISK_SUMMARY,
+    0.2,
+    300
+  );
 }
 
 export const ForecastNarrativeSchema = z.object({
@@ -424,61 +387,46 @@ export async function generateForecastNarrative(
   zoneName: string,
   aqiReadings: Array<{ date: Date | string; value: number }>
 ): Promise<ForecastNarrative> {
-  try {
-    const result = await withRetry(() =>
-      ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        config: {
-          responseMimeType: "application/json",
-          responseJsonSchema: {
+  return callGemini(
+    "gemini-2.5-flash",
+    "Describe the trend in the past 24 hours of AQI data. Do NOT predict future values. Only describe what already happened. Note significant shifts, peak hours, rapid changes only.",
+    {
+      type: Type.OBJECT,
+      properties: {
+        summary: { type: Type.STRING },
+        peakHour: { type: Type.STRING },
+        peakAQI: { type: Type.NUMBER },
+        trend: { type: Type.STRING },
+        notablePeriods: {
+          type: Type.ARRAY,
+          items: {
             type: Type.OBJECT,
             properties: {
-              summary: { type: Type.STRING },
-              peakHour: { type: Type.STRING },
-              peakAQI: { type: Type.NUMBER },
-              trend: { type: Type.STRING },
-              notablePeriods: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    period: { type: Type.STRING },
-                    aqi: { type: Type.NUMBER },
-                    description: { type: Type.STRING },
-                  },
-                  required: ["period", "aqi", "description"],
-                },
-              },
+              period: { type: Type.STRING },
+              aqi: { type: Type.NUMBER },
+              description: { type: Type.STRING },
             },
-            propertyOrdering: ["summary", "peakHour", "peakAQI", "trend", "notablePeriods"],
-            required: ["summary", "peakHour", "peakAQI", "trend", "notablePeriods"],
+            required: ["period", "aqi", "description"],
           },
-          systemInstruction:
-            "Describe the trend in the past 24 hours of AQI data. Do NOT predict future values. Only describe what already happened. Note significant shifts, peak hours, rapid changes only.",
-          temperature: 0.2,
-          maxOutputTokens: 500,
         },
-        contents: [
+      },
+      propertyOrdering: ["summary", "peakHour", "peakAQI", "trend", "notablePeriods"],
+      required: ["summary", "peakHour", "peakAQI", "trend", "notablePeriods"],
+    },
+    ForecastNarrativeSchema,
+    [
+      {
+        parts: [
           {
-            parts: [
-              {
-                text: JSON.stringify({ zoneName, aqiReadings }),
-              },
-            ],
+            text: JSON.stringify({ zoneName, aqiReadings }),
           },
         ],
-      })
-    );
-    const text = result.text ?? "";
-    const parsed = JSON.parse(stripCodeFences(text));
-    const validated = ForecastNarrativeSchema.safeParse(parsed);
-    if (validated.success) return validated.data;
-    logError("[ai.service] generateForecastNarrative Zod failed:", validated.error.issues);
-    return FALLBACK_NARRATIVE;
-  } catch (err) {
-    logError("[ai.service] generateForecastNarrative failed:", err);
-    return FALLBACK_NARRATIVE;
-  }
+      },
+    ],
+    FALLBACK_NARRATIVE,
+    0.2,
+    500
+  );
 }
 
 export const DeploymentRecommendationSchema = z.object({
@@ -503,39 +451,23 @@ export async function generateDeploymentRecommendation(context: {
   hotspotCount: number;
   openIssueCount: number;
 }): Promise<DeploymentRecommendation> {
-  try {
-    const result = await withRetry(() =>
-      ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        config: {
-          responseMimeType: "application/json",
-          responseJsonSchema: {
-            type: Type.OBJECT,
-            properties: {
-              resourceType: { type: Type.STRING },
-              rationale: { type: Type.STRING },
-              estimatedPriority: { type: Type.STRING },
-            },
-            propertyOrdering: ["resourceType", "rationale", "estimatedPriority"],
-            required: ["resourceType", "rationale", "estimatedPriority"],
-          },
-          systemInstruction:
-            "Analyze alert context for a Mumbai zone and recommend ONE resource type. Output must be suggestion only. Include alert details, elevated signals, zone snapshot context.",
-          temperature: 0.2,
-          maxOutputTokens: 500,
-        },
-        contents: [{ parts: [{ text: JSON.stringify(context) }] }],
-      })
-    );
-    const text = result.text ?? "";
-    const parsed = JSON.parse(stripCodeFences(text));
-    const validated = DeploymentRecommendationSchema.safeParse(parsed);
-    if (validated.success) return validated.data;
-    logError("[ai.service] generateDeploymentRecommendation Zod failed:", validated.error.issues);
-    return FALLBACK_RECOMMENDATION;
-  } catch (err) {
-    logError("[ai.service] generateDeploymentRecommendation failed:", err);
-    return FALLBACK_RECOMMENDATION;
-  }
+  return callGemini(
+    "gemini-2.5-flash",
+    "Analyze alert context for a Mumbai zone and recommend ONE resource type. Output must be suggestion only. Include alert details, elevated signals, zone snapshot context.",
+    {
+      type: Type.OBJECT,
+      properties: {
+        resourceType: { type: Type.STRING },
+        rationale: { type: Type.STRING },
+        estimatedPriority: { type: Type.STRING },
+      },
+      propertyOrdering: ["resourceType", "rationale", "estimatedPriority"],
+      required: ["resourceType", "rationale", "estimatedPriority"],
+    },
+    DeploymentRecommendationSchema,
+    [{ parts: [{ text: JSON.stringify(context) }] }],
+    FALLBACK_RECOMMENDATION,
+    0.2,
+    500
+  );
 }
-

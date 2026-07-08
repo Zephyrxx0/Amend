@@ -21,7 +21,12 @@ export function AIInsightsPanel({ issueCount }: AIInsightsPanelProps) {
     setError(null);
     try {
       const result = await generateInsightsAction();
-      setInsights(result);
+      if (result.success) {
+        setInsights(result.data);
+      } else {
+        console.error("[AIInsightsPanel] error:", result.error);
+        setError("Couldn't generate insights. The AI service may be temporarily unavailable.");
+      }
     } catch (err) {
       console.error("[AIInsightsPanel]", err);
       setError("Couldn't generate insights. The AI service may be temporarily unavailable.");

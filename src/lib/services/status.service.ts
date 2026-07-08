@@ -150,22 +150,7 @@ export async function resolveIssue(
   const guard = guardResolve(issue, userId, userRole);
   if (guard) return { success: false, error: guard };
 
-  // AI comparison (advisory per D-09) — skip if no before photo
-  let aiResult = null;
-  if (issue.photoUrl) {
-    try {
-      const beforeResp = await fetch(issue.photoUrl);
-      const beforeBuf = await beforeResp.arrayBuffer();
-      const beforeBase64 = Buffer.from(beforeBuf).toString("base64");
-      // Resolution photo URL is already uploaded; fetch it for comparison
-      const afterResp = await fetch(resolutionPhotoUrl);
-      const afterBuf = await afterResp.arrayBuffer();
-      const afterBase64 = Buffer.from(afterBuf).toString("base64");
-      aiResult = await comparePhotos(beforeBase64, afterBase64);
-    } catch {
-      // AI comparison failure is non-blocking
-    }
-  }
+  // AI comparison moved to async fire-and-forget after transaction
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -175,16 +160,51 @@ export async function resolveIssue(
       });
       await recordStatusHistory(tx, issueId, "IN_PROGRESS", "RESOLVED", userId, {
         resolutionPhotoUrl,
-        aiResult,
       });
       // GAME-01: award +30 XP to resolver
       await awardXPInTx(tx, userId, 30, "RESOLVE", issueId);
       await checkAndAwardBadgesInTx(tx, userId);
     });
+
+    if (issue.photoUrl) {
+      comparePhotosAsync(issueId, issue.photoUrl, resolutionPhotoUrl).catch((err) => {
+        logError("[status.service] async comparePhotos failed", err);
+      });
+    }
+
     return { success: true };
   } catch (err) {
     logError("[status.service] resolveIssue failed:", err);
     return { success: false, error: { code: "UNKNOWN", message: "Resolve failed." } };
+  }
+}
+
+async function comparePhotosAsync(issueId: string, beforeUrl: string, afterUrl: string) {
+  try {
+    const beforeResp = await fetch(beforeUrl);
+    const beforeBuf = await beforeResp.arrayBuffer();
+    const beforeBase64 = Buffer.from(beforeBuf).toString("base64");
+    
+    const afterResp = await fetch(afterUrl);
+    const afterBuf = await afterResp.arrayBuffer();
+    const afterBase64 = Buffer.from(afterBuf).toString("base64");
+    
+    const aiResult = await comparePhotos(beforeBase64, afterBase64);
+    
+    const history = await prisma.statusHistory.findFirst({
+      where: { issueId, toStatus: "RESOLVED" },
+      orderBy: { changedAt: "desc" }
+    });
+    
+    if (history) {
+      const metadata = (history.metadata as Record<string, unknown>) || {};
+      await prisma.statusHistory.update({
+        where: { id: history.id },
+        data: { metadata: { ...metadata, aiResult } }
+      });
+    }
+  } catch (err) {
+    logError("[status.service] comparePhotosAsync failed", err);
   }
 }
 

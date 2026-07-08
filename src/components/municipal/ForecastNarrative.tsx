@@ -31,7 +31,11 @@ export function ForecastNarrative({ selectedZoneId }: ForecastNarrativeProps) {
       setError(null);
       try {
         const result = await generateForecastNarrativeAction(selectedZoneId);
-        setNarrative(result);
+        if (result.success) {
+          setNarrative(result.data);
+        } else {
+          setError("Failed to generate narrative");
+        }
       } catch (err) {
         console.error("[ForecastNarrative]", err);
         setError("Failed to generate narrative");

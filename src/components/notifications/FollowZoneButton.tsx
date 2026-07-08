@@ -34,7 +34,7 @@ export function FollowZoneButton({ zoneId, zoneName, initiallyFollowing = false 
       } else {
         toast.success(wasFollowing ? `Unfollowed ${zoneName}` : `Following ${zoneName}`);
       }
-    } catch (err: any) {
+    } catch {
       setFollowing(wasFollowing);
       toast.error("An unexpected error occurred.");
     } finally {

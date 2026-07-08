@@ -38,7 +38,12 @@ export function ComplaintLetterSheet({ issueId, open, onOpenChange }: ComplaintL
     setError(null);
     try {
       const result = await generateComplaintLetterAction(issueId);
-      setLetter(result);
+      if (result.success) {
+        setLetter(result.data);
+      } else {
+        console.error("[ComplaintLetterSheet] Generation failed:", result.error);
+        setError("Generation failed");
+      }
     } catch (err) {
       console.error("[ComplaintLetterSheet] Generation failed:", err);
       setError("Generation failed");

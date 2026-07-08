@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     let totalHotspots = 0;
     
     for (const zone of zones) {
-      const hotspotsFound = await fetchAndCacheFIRMS(zone.id, zone.lat, zone.lng, zone.radius);
+      const hotspotsFound = await fetchAndCacheFIRMS(zone.id, zone.lat, zone.lng);
       if (hotspotsFound !== null) {
         totalHotspots += hotspotsFound;
         await checkAndTriggerAlert(zone.id);

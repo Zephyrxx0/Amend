@@ -19,7 +19,7 @@ import { ForecastNarrative } from "@/components/municipal/ForecastNarrative";
 import { useActiveAlerts } from "@/hooks/useActiveAlerts";
 import { useDeployments } from "@/hooks/useDeployments";
 import { useAnalytics } from "@/hooks/useAnalytics";
-import { MUMBAI_ZONES } from "@/lib/constants";
+import { useZoneData } from "@/hooks/useZoneData";
 
 // ─── Alerts tab ────────────────────────────────────────────────────────────────
 
@@ -74,6 +74,7 @@ function AnalyticsTab({
   onZoneChange: (zoneId: string | null) => void;
 }) {
   const { data, isLoading } = useAnalytics(selectedZoneId);
+  const { data: zoneData } = useZoneData();
 
   return (
     <div className="p-4 space-y-4">
@@ -86,9 +87,9 @@ function AnalyticsTab({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">All zones</SelectItem>
-          {MUMBAI_ZONES.map((zone) => (
-            <SelectItem key={zone} value={zone}>
-              {zone}
+          {zoneData.map((zone) => (
+            <SelectItem key={zone.zoneId} value={zone.zoneId}>
+              {zone.zoneName}
             </SelectItem>
           ))}
         </SelectContent>

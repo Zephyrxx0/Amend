@@ -8,32 +8,8 @@ export interface Category {
   slug: string;
 }
 
-export interface Issue {
-  id: string;
-  title: string;
-  description?: string | null;
-  photoUrl?: string | null;
-  severity: number; // D-10: 1=Low, 2=Medium, 3=High
-  status: IssueStatus;
-  lat: number;
-  lng: number;
-  categoryId: string;
-  reporterId: string;
-  createdAt: Date;
-  resolvedAt?: Date | null;
-  slaDeadline?: Date | null;
-  slaNotifiedAt?: Date | null;
-  // Phase 3
-  claimedById?: string | null;
-  claimedAt?: Date | null;
-  resolutionPhotoUrl?: string | null;
-  // Phase 4
-  zone?: string | null;
-}
-
-export interface IssueWithCategory extends Issue {
-  category: Category;
-}
+import { Prisma } from "@prisma/client";
+export type IssueWithCategory = Prisma.IssueGetPayload<{ include: { category: true } }>;
 
 /** Shape returned by /api/heatmap — consumed by deck.gl HeatmapLayer */
 export interface WeightedPoint {
@@ -71,11 +47,15 @@ export interface NearbyIssue extends IssueWithCategory {
 // ─── Phase 3 types ────────────────────────────────────────────────────────────
 
 /** Issue with upvote count — returned by listIssues() */
-export interface IssueWithUpvotes extends IssueWithCategory {
-  _count: { upvotes: number };
-  claimedBy?: { name: string | null } | null;
+export type IssueWithUpvotes = Prisma.IssueGetPayload<{
+  include: {
+    category: true;
+    _count: { select: { upvotes: true } };
+    claimedBy: { select: { name: true } };
+  }
+}> & {
   hasUpvoted?: boolean; // client-computed based on session userId
-}
+};
 
 /** Upvote record with user name (for display in info window) */
 export interface UpvoteWithUser {
@@ -148,11 +128,12 @@ export interface LeaderboardEntry {
 // ─── Phase 5 types ────────────────────────────────────────────────────────────
 
 /** Repairer queue item — VERIFIED or IN_PROGRESS issue with SLA info */
-export interface RepairerQueueItem extends IssueWithCategory {
-  claimedBy?: { name: string | null } | null;
+export type RepairerQueueItem = Prisma.IssueGetPayload<{
+  include: { category: true; claimedBy: { select: { name: true } } }
+}> & {
   slaStatus: "ok" | "approaching" | "overdue";
   slaHoursRemaining: number | null;
-}
+};
 
 /** Admin dashboard stats */
 export interface DashboardStats {
@@ -281,19 +262,15 @@ export interface ActiveAlert {
   recommendationGeneratedAt?: string | null;
 }
 
-export interface DeploymentWithAlert {
-  id: string;
-  alertId: string;
-  resourceType: string;
-  status: import('@prisma/client').DeploymentStatus;
-  notes: string | null;
-  dispatchedAt: Date;
-  completedAt: Date | null;
-  alert: {
-    zone: { name: string };
-    status: import('@prisma/client').AlertStatus;
+export type DeploymentWithAlert = Prisma.ResourceDeploymentGetPayload<{
+  include: {
+    alert: {
+      include: {
+        zone: { select: { name: true } };
+      };
+    };
   };
-}
+}>;
 
 export interface AqiDataPoint {
   date: Date;
@@ -348,3 +325,9 @@ export interface FollowedZoneData {
   createdAt: Date;
   zone?: { id: string; name: string; lat: number; lng: number };
 }
+
+// ─── Shared Server Action Types ──────────────────────────────
+
+export type ActionResponse<T = void> =
+  | (T extends void ? { success: true } : { success: true; data: T })
+  | { success: false; error: string | { code: string; message: string } };

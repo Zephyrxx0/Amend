@@ -51,8 +51,8 @@ export function ConfirmStep({
 
     const result = await createIssue({ ...formData, lat, lng });
 
-    if (result.success && result.issue) {
-      onSubmitted(result.issue);
+    if (result.success) {
+      onSubmitted(result.data);
     } else {
       setSubmitError(
         "Couldn't submit your report. Check your connection and try again."

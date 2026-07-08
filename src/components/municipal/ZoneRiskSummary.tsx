@@ -22,7 +22,11 @@ export function ZoneRiskSummary({ selectedZoneId }: ZoneRiskSummaryProps) {
     setError(null);
     try {
       const res = await generateZoneRiskSummaryAction(selectedZoneId);
-      setResult(res);
+      if (res.success && res.data) {
+        setResult(res.data);
+      } else {
+        setError("Couldn't generate risk summary. The AI service may be temporarily unavailable.");
+      }
     } catch (err) {
       console.error("[ZoneRiskSummary]", err);
       setError("Couldn't generate risk summary. The AI service may be temporarily unavailable.");

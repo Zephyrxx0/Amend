@@ -24,7 +24,7 @@ export function usePulseAnimation(
 
   useEffect(() => {
     let running = true;
-    let startTime = performance.now();
+    const startTime = performance.now();
 
     function tick() {
       if (!running) return;

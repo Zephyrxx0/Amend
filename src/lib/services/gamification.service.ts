@@ -1,5 +1,5 @@
 import { logError } from "@/lib/logger";
-import { Prisma } from "@prisma/client";
+import { Prisma, XPSource } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { BADGE_DEFINITIONS } from "@/lib/constants";
 import type { LeaderboardEntry } from "@/types";
@@ -10,7 +10,7 @@ export async function awardXPInTx(
   tx: Prisma.TransactionClient,
   userId: string,
   amount: number,
-  source: string,
+  source: XPSource,
   issueId?: string | null
 ): Promise<number> {
   const updated = await tx.user.update({
@@ -29,7 +29,7 @@ export async function awardXPInTx(
 export async function awardXP(
   userId: string,
   amount: number,
-  source: string,
+  source: XPSource,
   issueId?: string | null
 ): Promise<{ success: boolean; newXp?: number; error?: string }> {
   try {

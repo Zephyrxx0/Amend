@@ -9,7 +9,7 @@
  * D-18: 6 categories
  */
 
-import { PrismaClient, IssueStatus, Role, Prisma } from "@prisma/client";
+import { PrismaClient, IssueStatus, Role, Prisma, XPSource, BadgePool } from "@prisma/client";
 import { createClient } from "@supabase/supabase-js";
 import * as fs from "fs";
 import * as path from "path";
@@ -404,7 +404,7 @@ async function seedXP(
   const xpRecords: {
     userId: string;
     amount: number;
-    source: string;
+    source: XPSource;
     issueId?: string;
   }[] = [];
 
@@ -414,11 +414,11 @@ async function seedXP(
     const total = XP_AMOUNTS[i];
 
     // Base XP from major actions
-    xpRecords.push({ userId, amount: 30, source: "RESOLVE" });
-    xpRecords.push({ userId, amount: 10, source: "REPORT" });
-    xpRecords.push({ userId, amount: 20, source: "VERIFIED_BONUS" });
-    xpRecords.push({ userId, amount: 5, source: "UPVOTE" });
-    xpRecords.push({ userId, amount: 5, source: "UPVOTE" });
+    xpRecords.push({ userId, amount: 30, source: XPSource.RESOLVE });
+    xpRecords.push({ userId, amount: 10, source: XPSource.REPORT });
+    xpRecords.push({ userId, amount: 20, source: XPSource.VERIFIED_BONUS });
+    xpRecords.push({ userId, amount: 5, source: XPSource.UPVOTE });
+    xpRecords.push({ userId, amount: 5, source: XPSource.UPVOTE });
 
     // Fill remaining XP with REPORT and UPVOTE entries
     const baseAmount = 70; // 30 + 10 + 20 + 5 + 5
@@ -426,11 +426,11 @@ async function seedXP(
     if (remaining > 0) {
       const reports = Math.floor(remaining / 10);
       for (let r = 0; r < reports; r++) {
-        xpRecords.push({ userId, amount: 10, source: "REPORT" });
+        xpRecords.push({ userId, amount: 10, source: XPSource.REPORT });
       }
       const remainder = remaining % 10;
       if (remainder >= 5) {
-        xpRecords.push({ userId, amount: 5, source: "UPVOTE" });
+        xpRecords.push({ userId, amount: 5, source: XPSource.UPVOTE });
       }
     }
   }
@@ -442,11 +442,11 @@ async function seedXP(
     const amounts = [20, 10, 5];
     const amt = amounts[otherUserIds.indexOf(userId) % amounts.length];
     if (amt >= 10) {
-      xpRecords.push({ userId, amount: 10, source: "REPORT" });
-      if (amt >= 20) xpRecords.push({ userId, amount: 10, source: "REPORT" });
+      xpRecords.push({ userId, amount: 10, source: XPSource.REPORT });
+      if (amt >= 20) xpRecords.push({ userId, amount: 10, source: XPSource.REPORT });
     }
     if (amt % 10 >= 5) {
-      xpRecords.push({ userId, amount: 5, source: "UPVOTE" });
+      xpRecords.push({ userId, amount: 5, source: XPSource.UPVOTE });
     }
   }
 
@@ -477,28 +477,28 @@ async function seedBadges(
     {
       name: "Road Watcher",
       description: "Reported 5 or more issues to keep your streets safe",
-      pool: "CITIZEN",
+      pool: BadgePool.CITIZEN,
       threshold: 5,
       icon: "eye",
     },
     {
       name: "Water Guardian",
       description: "Reported 3 water leakage issues in your neighborhood",
-      pool: "CITIZEN",
+      pool: BadgePool.CITIZEN,
       threshold: 3,
       icon: "droplets",
     },
     {
       name: "Community Hero",
       description: "Verified 20 issues through upvotes — your neighbors trust you",
-      pool: "CITIZEN",
+      pool: BadgePool.CITIZEN,
       threshold: 20,
       icon: "shield-check",
     },
     {
       name: "City Fixer",
       description: "Resolved 10 issues across Mumbai neighborhoods",
-      pool: "REPAIRER",
+      pool: BadgePool.REPAIRER,
       threshold: 10,
       icon: "wrench",
     },

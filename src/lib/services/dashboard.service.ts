@@ -41,7 +41,7 @@ export async function getRepairerQueue(zone?: string): Promise<RepairerQueueItem
         : "ok";
 
     return {
-      ...(issue as unknown as RepairerQueueItem),
+      ...issue,
       slaStatus,
       slaHoursRemaining,
     };

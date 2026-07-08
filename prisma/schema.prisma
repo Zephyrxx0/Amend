@@ -26,6 +26,18 @@ enum IssueStatus {
   RESOLVED
 }
 
+enum XPSource {
+  REPORT
+  UPVOTE
+  VERIFIED_BONUS
+  RESOLVE
+}
+
+enum BadgePool {
+  CITIZEN
+  REPAIRER
+}
+
 // ─── Phase 10: PSS & Alert types ─────────────────────
 
 enum AlertStatus {
@@ -172,7 +184,7 @@ model XPHistory {
   id        String   @id @default(cuid())
   userId    String
   amount    Int // +5, +10, +20, +30
-  source    String // REPORT, UPVOTE, VERIFIED_BONUS, RESOLVE
+  source    XPSource // REPORT, UPVOTE, VERIFIED_BONUS, RESOLVE
   issueId   String? // nullable — future XP sources may not have an issue
   createdAt DateTime @default(now())
 
@@ -187,7 +199,7 @@ model Badge {
   id          String @id @default(cuid())
   name        String @unique
   description String
-  pool        String // "CITIZEN" or "REPAIRER"
+  pool        BadgePool // "CITIZEN" or "REPAIRER"
   threshold   Int // XP amount or count to earn
   icon        String // lucide icon name (e.g., "eye", "droplets")
 

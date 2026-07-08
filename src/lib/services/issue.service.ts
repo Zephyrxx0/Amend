@@ -26,7 +26,7 @@ export async function listIssues(
       claimedBy: { select: { name: true } },
     },
     orderBy: { createdAt: "desc" },
-  }) as unknown as Promise<IssueWithUpvotes[]>;
+  });
 }
 
 const SEVERITY_MAP: Record<string, number> = {
@@ -112,7 +112,7 @@ export async function findNearbyIssues(
   // Haversine distance filter
   const nearby: NearbyIssue[] = candidates
     .map((issue) => ({
-      ...(issue as unknown as IssueWithCategory),
+      ...issue,
       distance: haversineDistance(lat, lng, issue.lat, issue.lng),
     }))
     .filter((issue) => issue.distance <= radiusMeters);

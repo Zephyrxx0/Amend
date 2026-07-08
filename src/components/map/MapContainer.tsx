@@ -12,7 +12,7 @@ import { ReportFlow } from "@/components/report/ReportFlow";
 import { ResolveSheet } from "./ResolveSheet";
 import { useHeatmapData } from "@/hooks/useHeatmapData";
 import { useWebGL2Detection } from "./useWebGL2Detection";
-import { buildHeatmapLayer, buildScatterplotFallback, buildAqiZoneLayer, buildFirmsMarkerLayer } from "./layers";
+import { buildHeatmapLayer, buildScatterplotFallback, buildAqiZoneLayer } from "./layers";
 import { MUMBAI_CENTER } from "@/lib/constants";
 import { useZoneData } from "@/hooks/useZoneData";
 import { useFirmsData } from "@/hooks/useFirmsData";
@@ -47,6 +47,26 @@ function MapInner({ onZoneClick, selectedZoneId: _externalZoneId }: MapInnerProp
   const [selectedHotspot, setSelectedHotspot] = useState<FirmsHotspot | null>(null);
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (_externalZoneId !== undefined) {
+      setSelectedZoneId(_externalZoneId);
+    }
+  }, [_externalZoneId]);
+
+  const handleZoneClick = useMemo(() => (info: { object: ZoneAqiReading }) => {
+    const zone = info.object;
+    if (!zone) return;
+
+    // D-15: Pan map to zone center
+    map?.panTo({ lat: zone.lat, lng: zone.lng });
+
+    // Set selected zone ID — opens ZoneSummarySheet
+    setSelectedZoneId(zone.zoneId);
+
+    // External zone click callback (e.g. municipal dashboard zone context)
+    onZoneClick?.(zone.zoneId);
+  }, [map, onZoneClick]);
+
   const layers = useMemo(() => {
     const result: import("@deck.gl/core").Layer[] = [];
 
@@ -74,25 +94,6 @@ function MapInner({ onZoneClick, selectedZoneId: _externalZoneId }: MapInnerProp
     });
     return () => google.maps.event.removeListener(listener);
   }, [map]);
-
-  /**
-   * Zone circle click handler.
-   * D-14: click anywhere on zone circle fill (deck.gl pickable: true).
-   * D-15: map centers on zone before sheet opens.
-   */
-  function handleZoneClick(info: { object: ZoneAqiReading }) {
-    const zone = info.object;
-    if (!zone) return;
-
-    // D-15: Pan map to zone center
-    map?.panTo({ lat: zone.lat, lng: zone.lng });
-
-    // Set selected zone ID — opens ZoneSummarySheet
-    setSelectedZoneId(zone.zoneId);
-
-    // External zone click callback (e.g. municipal dashboard zone context)
-    onZoneClick?.(zone.zoneId);
-  }
 
   function handleIssueSubmitted(issue: IssueWithCategory) {
     map?.panTo({ lat: issue.lat, lng: issue.lng });
