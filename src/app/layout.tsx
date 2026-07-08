@@ -22,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body
-        className={`${inter.className} bg-stone-50 text-stone-950 antialiased`}
+        className={`${inter.className} bg-background text-foreground antialiased`}
       >
         <AuthProvider>{children}</AuthProvider>
         <Toaster position="top-right" richColors duration={4000} visibleToasts={3} />

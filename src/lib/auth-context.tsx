@@ -10,6 +10,7 @@ import {
   type User as FirebaseUser,
 } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase";
+import { getClientProfileAction } from "@/app/actions/role";
 
 export interface AuthUser {
   id: string;
@@ -52,9 +53,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (fbUser) {
         await createSessionCookie(fbUser);
         try {
-          const res = await fetch("/api/user/me");
-          if (res.ok) {
-            const profile = await res.json();
+          const profile = await getClientProfileAction();
+          if (profile) {
             setUser({
               id: fbUser.uid,
               email: fbUser.email ?? "",

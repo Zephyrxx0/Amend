@@ -4,7 +4,10 @@ import type { NextRequest } from "next/server";
 const PUBLIC_API_PATHS = [
   { path: "/api/auth/session", methods: ["POST", "DELETE"] },
   { path: "/api/heatmap", methods: ["GET"] },
-  { path: "/api/issues/nearby", methods: ["GET"] }
+  { path: "/api/issues/nearby", methods: ["GET"] },
+  { path: "/api/zones", methods: ["GET"] },
+  { path: "/api/firms", methods: ["GET"] },
+  { path: "/api/issues", methods: ["GET"] },
 ];
 
 function isPublicApi(pathname: string, method: string) {

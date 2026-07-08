@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/services/auth.service";
 import { getUserProfile, ensureBadgesSeeded } from "@/lib/services/gamification.service";
 
+export const dynamic = 'force-dynamic';
+
 let seeded = false;
 
 export async function GET(request: Request) {
