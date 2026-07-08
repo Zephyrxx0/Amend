@@ -112,4 +112,3 @@ export async function upvoteIssue(
   }
 }
 
-export { VERIFICATION_RADIUS };

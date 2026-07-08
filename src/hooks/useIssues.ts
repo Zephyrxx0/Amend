@@ -1,6 +1,6 @@
 "use client";
 
-import useSWR, { useSWRConfig } from "swr";
+import useSWR from "swr";
 import { useSearchParams } from "next/navigation";
 import type { IssueWithUpvotes } from "@/types";
 
@@ -32,26 +32,3 @@ export function useIssues() {
  * Optimistic upvote mutation helper with SWR rollback.
  * Phase 3: used by InfoWindowActions for instant feedback.
  */
-export function useIssueMutations() {
-  const { mutate } = useSWRConfig();
-
-  function optimisticUpvote(issueId: string, prevCount: number) {
-    const cacheKey = (key: unknown) =>
-      typeof key === "string" && key.startsWith("/api/issues");
-
-    mutate(
-      cacheKey,
-      (currentData: IssueWithUpvotes[] | undefined) => {
-        if (!currentData) return currentData;
-        return currentData.map((i) =>
-          i.id === issueId
-            ? { ...i, _count: { upvotes: prevCount + 1 }, hasUpvoted: true }
-            : i
-        );
-      },
-      { rollbackOnError: true, revalidate: true }
-    );
-  }
-
-  return { optimisticUpvote };
-}

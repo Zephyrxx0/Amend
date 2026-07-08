@@ -8,20 +8,12 @@ import type { GuardError } from "@/types";
 
 // ─── State machine (ADR-0001, ADR-0002) ──────────────────────────────────────
 
-const VALID_TRANSITIONS: Record<IssueStatus, IssueStatus[]> = {
-  REPORTED: ["VERIFIED"],
-  VERIFIED: ["IN_PROGRESS"],
-  IN_PROGRESS: ["RESOLVED", "VERIFIED"], // VERIFIED = unclaim
-  RESOLVED: ["VERIFIED"], // VERIFIED = reopen (ADR-0002)
-};
 
-export function canTransition(from: IssueStatus, to: IssueStatus): boolean {
-  return VALID_TRANSITIONS[from]?.includes(to) ?? false;
-}
+
 
 // ─── Guard functions ─────────────────────────────────────────────────────────
 
-export function guardClaim(
+function guardClaim(
   issue: { status: IssueStatus; claimedById: string | null },
   userId: string,
   userRole: Role
@@ -38,7 +30,7 @@ export function guardClaim(
   return null;
 }
 
-export function guardResolve(
+function guardResolve(
   issue: { status: IssueStatus; claimedById: string | null },
   userId: string,
   userRole: Role
@@ -52,7 +44,7 @@ export function guardResolve(
   return null;
 }
 
-export function guardUnclaim(
+function guardUnclaim(
   issue: { status: IssueStatus; claimedById: string | null },
   userId: string,
   userRole: Role
@@ -66,7 +58,7 @@ export function guardUnclaim(
   return null;
 }
 
-export function guardReopen(
+function guardReopen(
   issue: { status: IssueStatus; reporterId: string; claimedById: string | null },
   userId: string,
   userRole: Role

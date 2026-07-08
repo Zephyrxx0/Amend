@@ -3,7 +3,6 @@ import "server-only";
 import { cookies } from "next/headers";
 import { getAdminAuth } from "@/lib/firebase-admin";
 import { prisma } from "@/lib/db";
-import type { Role } from "@prisma/client";
 
 async function getSessionUser() {
   const cookieStore = await cookies();
@@ -30,13 +29,3 @@ export async function getCurrentUser() {
   return getSessionUser();
 }
 
-export async function requireRole(...roles: Role[]) {
-  const user = await getCurrentUser();
-  if (!user) {
-    throw new Error("Unauthenticated");
-  }
-  if (!roles.includes(user.role)) {
-    throw new Error(`Requires role: ${roles.join(" or ")}`);
-  }
-  return user;
-}

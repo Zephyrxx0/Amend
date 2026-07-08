@@ -26,7 +26,7 @@ export const MUMBAI_CENTER = { lat: 19.076, lng: 72.877 };
 // ─── Phase 4: SLA + Gamification ──────────────────────────────────────────────
 
 /** D-01: SLA durations by severity. Low=96h (4d), Medium=72h (3d), High=48h (2d) */
-export const SLA_CONFIG: Record<number, number> = {
+const SLA_CONFIG: Record<number, number> = {
   1: 96, // Low
   2: 72, // Medium
   3: 48, // High

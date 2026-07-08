@@ -1,6 +1,6 @@
 import { LRUCache } from "lru-cache";
 
-export function createRateLimiter(limit: number, windowMs: number) {
+function createRateLimiter(limit: number, windowMs: number) {
   const cache = new LRUCache<string, number>({
     max: 5000,
     ttl: windowMs,

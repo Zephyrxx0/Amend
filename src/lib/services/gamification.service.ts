@@ -1,4 +1,3 @@
-import { logError } from "@/lib/logger";
 import { Prisma, XPSource } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { BADGE_DEFINITIONS } from "@/lib/constants";
@@ -26,28 +25,12 @@ export async function awardXPInTx(
 
 // ─── Public: standalone XP award ─────────────────────────────────────────────
 
-export async function awardXP(
-  userId: string,
-  amount: number,
-  source: XPSource,
-  issueId?: string | null
-): Promise<{ success: boolean; newXp?: number; error?: string }> {
-  try {
-    const newXp = await prisma.$transaction((tx) =>
-      awardXPInTx(tx, userId, amount, source, issueId)
-    );
-    return { success: true, newXp };
-  } catch (err) {
-    logError("[gamification.service] awardXP failed:", err);
-    return { success: false, error: (err as Error).message };
-  }
-}
 
 // ─── Badge seeding ────────────────────────────────────────────────────────────
 
 let badgesSeeded = false;
 
-export async function seedBadges(): Promise<void> {
+async function seedBadges(): Promise<void> {
   for (const badge of BADGE_DEFINITIONS) {
     await prisma.badge.upsert({
       where: { name: badge.name },
@@ -108,9 +91,6 @@ export async function checkAndAwardBadgesInTx(
   return { earned };
 }
 
-export async function checkAndAwardBadges(userId: string): Promise<{ earned: string[] }> {
-  return prisma.$transaction((tx) => checkAndAwardBadgesInTx(tx, userId));
-}
 
 // ─── Leaderboard ─────────────────────────────────────────────────────────────
 
