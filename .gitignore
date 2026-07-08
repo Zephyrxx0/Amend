@@ -36,6 +36,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# one-off dev scripts
+replace-theme.js
+test-db.js
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
