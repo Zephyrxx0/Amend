@@ -24,8 +24,8 @@ function AqiDisplay({ aqi }: { aqi: ZoneAqiInfo | null }) {
   if (!aqi) {
     return (
       <div className="space-y-1">
-        <p className="text-xs text-stone-500 uppercase tracking-wide">AQI</p>
-        <p className="text-sm text-stone-500">Air quality data unavailable</p>
+        <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">AQI</p>
+        <p className="text-sm text-muted-foreground">Air quality data unavailable</p>
       </div>
     );
   }
@@ -35,13 +35,13 @@ function AqiDisplay({ aqi }: { aqi: ZoneAqiInfo | null }) {
 
   return (
     <div className="space-y-1">
-      <p className="text-xs text-stone-500 uppercase tracking-wide">AQI</p>
+      <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">AQI</p>
       <div className="flex items-center gap-2">
         <span
-          className="inline-block w-3 h-3 rounded-full"
+          className="inline-block w-3 h-3"
           style={{ backgroundColor: cssColor }}
         />
-        <p className="text-sm font-semibold">
+        <p className="text-sm font-bold text-foreground">
           {aqi.value} {aqi.category}
         </p>
       </div>
@@ -49,20 +49,11 @@ function AqiDisplay({ aqi }: { aqi: ZoneAqiInfo | null }) {
   );
 }
 
-/**
- * ZoneSummarySheet — bottom sheet showing fused zone data.
- *
- * D-12: matches ReportFlow/ResolveSheet bottom sheet pattern.
- * D-13: fused summary: zone name, AQI, hotspot count, issues, CHS, timestamp.
- * D-14: triggered by zone circle click (handled in MapContainer).
- * D-15: map centers on zone before sheet opens (handled in MapContainer).
- */
 export function ZoneSummarySheet({ zoneId, open, onOpenChange }: ZoneSummarySheetProps) {
   const { data, error, isLoading } = useZoneSummary(zoneId);
   const { data: followedZones = [] } = useFollowedZones();
   const { isSupported, isSubscribed, subscribe } = usePushSubscription();
 
-  // Derive last-updated display text
   const lastUpdated = data?.lastUpdated
     ? `Updated ${formatDistanceToNow(new Date(data.lastUpdated), { addSuffix: true })}`
     : null;
@@ -71,75 +62,69 @@ export function ZoneSummarySheet({ zoneId, open, onOpenChange }: ZoneSummaryShee
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="h-[55vh] rounded-t-2xl px-0 pb-0 z-30"
+        className="h-[55vh] border-t-2 border-border px-0 pb-0"
       >
-        {/* Pull-handle — matches ReportFlow/ResolveSheet pattern */}
-        <div className="w-8 h-1 bg-stone-300 rounded-full mx-auto mt-3 mb-2" />
+        <div className="mx-auto mt-3 mb-2 h-1 w-8 bg-border" />
 
         {isLoading && (
-          <div className="px-4 space-y-3">
-            <Skeleton className="h-6 w-3/4" />
-            <Skeleton className="h-4 w-1/2" />
-            <Skeleton className="h-4 w-1/3" />
-            <Skeleton className="h-20 w-full rounded-lg" />
-            <Skeleton className="h-4 w-2/3" />
+          <div className="space-y-3 px-4">
+            <Skeleton className="h-6 w-3/4 bg-muted" />
+            <Skeleton className="h-4 w-1/2 bg-muted" />
+            <Skeleton className="h-4 w-1/3 bg-muted" />
+            <Skeleton className="h-20 w-full bg-muted" />
+            <Skeleton className="h-4 w-2/3 bg-muted" />
           </div>
         )}
 
         {error && !isLoading && (
-          <div className="px-4 text-center py-8">
-            <p className="text-sm font-semibold text-stone-700">
+          <div className="px-4 py-8 text-center">
+            <p className="text-sm font-bold text-foreground">
               Could not load sensor data
             </p>
-            <p className="text-xs text-stone-500 mt-1">
+            <p className="mt-1 text-xs text-muted-foreground">
               There was a problem fetching air quality readings. Pull down to try again.
             </p>
           </div>
         )}
 
         {data && !isLoading && !error && (
-          <div className="px-4 space-y-4 overflow-y-auto h-[calc(100%-3rem)]">
-            {/* Zone name — Display/20px semibold per UI-SPEC */}
+          <div className="h-[calc(100%-3rem)] space-y-4 overflow-y-auto px-4">
             <div>
-              <h2 className="text-xl font-semibold text-stone-900">
+              <h2 className="text-xl font-bold text-foreground">
                 {data.name}
               </h2>
               {lastUpdated && (
-                <p className="text-xs text-stone-500 uppercase tracking-wide mt-0.5">
+                <p className="mt-0.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   {lastUpdated}
                 </p>
               )}
             </div>
 
-            {/* Horizontal divider */}
-            <div className="border-t border-stone-200" />
+            <div className="border-t-2 border-border" />
 
-            {/* AQI section */}
             <AqiDisplay aqi={data.aqi} />
 
-            {/* Hotspots section */}
             <div className="space-y-1">
-              <p className="text-xs text-stone-500 uppercase tracking-wide">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">
                 Active Fires
               </p>
               {data.hotspotCount > 0 ? (
-                <p className="text-sm">
+                <p className="text-sm font-medium text-foreground">
                   {data.hotspotCount} active
                   {data.hottestIntensity !== null
                     ? ` · hottest: ${data.hottestIntensity.toFixed(1)}K`
                     : ""}
                 </p>
               ) : (
-                <p className="text-sm text-stone-500">No active fires detected</p>
+                <p className="text-sm text-muted-foreground">No active fires detected</p>
               )}
             </div>
 
-            {/* Issues section */}
             <div className="space-y-1">
-              <p className="text-xs text-stone-500 uppercase tracking-wide">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">
                 Open Issues
               </p>
-              <p className="text-sm">
+              <p className="text-sm font-medium text-foreground">
                 {data.openIssueCount > 0
                   ? `${data.openIssueCount} open ${data.openIssueCount === 1 ? "issue" : "issues"}`
                   : "No open issues"}
@@ -148,14 +133,14 @@ export function ZoneSummarySheet({ zoneId, open, onOpenChange }: ZoneSummaryShee
 
             {/* CHS section */}
             <div className="space-y-1">
-              <p className="text-xs text-stone-500 uppercase tracking-wide">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">
                 Civic Health Score
               </p>
               {data.civicHealthScore !== null ? (
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 h-2 bg-stone-200 rounded-full overflow-hidden">
+                  <div className="flex-1 h-2 bg-muted overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all duration-300"
+                      className="h-full transition-all duration-300"
                       style={{
                         width: `${Math.min(100, Math.max(0, data.civicHealthScore))}%`,
                         backgroundColor:
@@ -169,31 +154,29 @@ export function ZoneSummarySheet({ zoneId, open, onOpenChange }: ZoneSummaryShee
                       }}
                     />
                   </div>
-                  <span className="text-sm font-semibold text-stone-700 whitespace-nowrap">
+                  <span className="whitespace-nowrap text-sm font-bold text-foreground">
                     {data.civicHealthScore}/100 · {data.civicHealthLabel}
                   </span>
                 </div>
               ) : (
-                <p className="text-sm text-stone-500">Score unavailable</p>
+                <p className="text-sm text-muted-foreground">Score unavailable</p>
               )}
             </div>
 
-            {/* ─── Phase 13: Notifications section ─────────────────────────── */}
-            <div className="border-t border-stone-200" />
+            <div className="border-t-2 border-border" />
 
             <div className="space-y-3">
-              <p className="text-xs text-stone-500 uppercase tracking-wide">Notifications</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Notifications</p>
               <FollowZoneButton
                 zoneId={data.id}
                 zoneName={data.name}
                 initiallyFollowing={followedZones.some((fz) => fz.zoneId === data.id)}
               />
-              {/* D-12: Prompt push permission on first follow-relevant action */}
               {isSupported && !isSubscribed && (
-                <p className="text-xs text-stone-400">
+                <p className="text-xs text-muted-foreground">
                   <button
                     type="button"
-                    className="text-amber-600 hover:underline"
+                    className="font-bold text-primary hover:underline"
                     onClick={subscribe}
                   >
                     Enable push notifications

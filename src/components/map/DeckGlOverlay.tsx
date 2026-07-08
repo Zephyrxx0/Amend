@@ -7,6 +7,7 @@ import type { Layer } from "@deck.gl/core";
 
 interface DeckGlOverlayProps {
   layers: Layer[];
+  interleaved?: boolean;
 }
 
 /**
@@ -15,13 +16,45 @@ interface DeckGlOverlayProps {
  * Two separate useEffects: one for map binding, one for layer updates.
  * This avoids re-instantiating the overlay when only layers change.
  */
-export function DeckGlOverlay({ layers }: DeckGlOverlayProps) {
-  const overlay = useMemo(() => new GoogleMapsOverlay({ interleaved: true }), []);
+export function DeckGlOverlay({ layers, interleaved = true }: DeckGlOverlayProps) {
+  const overlay = useMemo(() => new GoogleMapsOverlay({ interleaved }), [interleaved]);
   const map = useMap();
 
   useEffect(() => {
-    overlay.setMap(map);
-    return () => overlay.setMap(null);
+    if (!map) return;
+
+    let isMounted = true;
+    let rafId: number | null = null;
+    let projectionListener: google.maps.MapsEventListener | null = null;
+
+    const attach = () => {
+      if (isMounted) overlay.setMap(map);
+    };
+
+    const tryAttach = () => {
+      if (!isMounted) return;
+      const proj = map.getProjection();
+      if (proj && typeof (proj as unknown as google.maps.MapCanvasProjection).fromLatLngToDivPixel === "function") {
+        attach();
+      } else {
+        rafId = requestAnimationFrame(tryAttach);
+      }
+    };
+
+    tryAttach();
+
+    projectionListener = map.addListener("projection_changed", () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = null;
+      tryAttach();
+    });
+
+    return () => {
+      isMounted = false;
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (projectionListener) google.maps.event.removeListener(projectionListener);
+      overlay.setMap(null);
+    };
   }, [map, overlay]);
 
   useEffect(() => {

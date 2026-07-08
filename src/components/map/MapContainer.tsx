@@ -20,14 +20,17 @@ import { useLayerToggles } from "@/hooks/useLayerToggles";
 import { FirmsInfoWindow } from "./FirmsInfoWindow";
 import { FirmsOverlay } from "./FirmsOverlay";
 import { ZoneSummarySheet } from "./ZoneSummarySheet";
+import { cn } from "@/lib/utils";
 import type { IssueWithCategory, NearbyIssue, ZoneAqiReading, FirmsHotspot } from "@/types";
 
 interface MapInnerProps {
   onZoneClick?: (zoneId: string) => void;
   selectedZoneId?: string | null;
+  className?: string;
+  hideFab?: boolean;
 }
 
-function MapInner({ onZoneClick, selectedZoneId: _externalZoneId }: MapInnerProps = {}) {
+function MapInner({ onZoneClick, selectedZoneId: _externalZoneId, className, hideFab }: MapInnerProps = {}) {
   const { data: points } = useHeatmapData();
   const webgl2Ok = useWebGL2Detection();
   const map = useMap();
@@ -114,7 +117,7 @@ function MapInner({ onZoneClick, selectedZoneId: _externalZoneId }: MapInnerProp
   }
 
   return (
-    <div className="relative h-screen w-screen bg-stone-50">
+    <div className={cn("relative h-screen w-screen", className)}>
       <Map
         mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID ?? "DEMO_MAP_ID"}
         defaultZoom={11}
@@ -124,7 +127,7 @@ function MapInner({ onZoneClick, selectedZoneId: _externalZoneId }: MapInnerProp
         reuseMaps
         className="h-full w-full"
       >
-        <DeckGlOverlay layers={layers} />
+        <DeckGlOverlay layers={layers} interleaved={webgl2Ok} />
         
         <FirmsOverlay
           data={firmsData}
@@ -150,14 +153,14 @@ function MapInner({ onZoneClick, selectedZoneId: _externalZoneId }: MapInnerProp
       </Map>
 
       <Suspense
-        fallback={<div className="absolute top-4 left-4 right-16 h-12 rounded-lg bg-white/80 backdrop-blur" />}
+        fallback={<div className="absolute top-4 left-4 right-16 h-12 border-2 border-border bg-card/95 backdrop-blur" />}
       >
         <FilterChips layerToggles={toggles} onLayerToggle={toggleLayer} />
       </Suspense>
 
       <UserMenu />
 
-      <ReportFab onClick={() => setSheetOpen(true)} visible={!sheetOpen} />
+      {!hideFab && <ReportFab onClick={() => setSheetOpen(true)} visible={!sheetOpen} />}
 
       <ReportFlow
         open={sheetOpen}
@@ -198,14 +201,16 @@ function MapInner({ onZoneClick, selectedZoneId: _externalZoneId }: MapInnerProp
 export interface MapContainerProps {
   onZoneClick?: (zoneId: string) => void;
   selectedZoneId?: string | null;
+  className?: string;
+  hideFab?: boolean;
 }
 
-export function MapContainer({ onZoneClick, selectedZoneId }: MapContainerProps = {}) {
+export function MapContainer({ onZoneClick, selectedZoneId, className, hideFab }: MapContainerProps = {}) {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!;
 
   return (
     <APIProvider apiKey={apiKey}>
-      <MapInner onZoneClick={onZoneClick} selectedZoneId={selectedZoneId} />
+      <MapInner onZoneClick={onZoneClick} selectedZoneId={selectedZoneId} className={className} hideFab={hideFab} />
     </APIProvider>
   );
 }

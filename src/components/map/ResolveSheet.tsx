@@ -6,10 +6,6 @@ import { Camera, ImageIcon, RotateCcw, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { CheckCircle, AlertTriangle } from "lucide-react";
 import {
-  Sheet,
-  SheetContent,
-} from "@/components/ui/sheet";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -19,10 +15,11 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { comparePhotos, COMPARISON_FALLBACK } from "@/lib/services/ai.service";
+import { comparePhotos } from "@/lib/services/ai.service";
+import { COMPARISON_FALLBACK } from "@/lib/services/ai.types";
+import type { PhotoComparisonResult } from "@/lib/services/ai.types";
 import { uploadResolutionPhoto } from "@/lib/services/storage.service";
 import { resolveAction } from "@/app/actions/status";
-import type { PhotoComparisonResult } from "@/lib/services/ai.service";
 
 interface ResolveSheetProps {
   open: boolean;
@@ -51,7 +48,6 @@ export function ResolveSheet({
   const [submitting, setSubmitting] = useState(false);
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
 
-  // Reset on open
   useEffect(() => {
     if (open) {
       setStep(0);
@@ -62,7 +58,6 @@ export function ResolveSheet({
     }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Run AI comparison when entering step 1
   useEffect(() => {
     if (step !== 1 || !photoFile || !originalPhotoUrl) return;
 
@@ -149,32 +144,26 @@ export function ResolveSheet({
     }
   }
 
-  const sheetHeight = step === 0 ? "h-[70vh] sm:h-[68vh]" : "h-[55vh] sm:h-[50vh]";
-
   return (
     <>
-      <Sheet open={open} onOpenChange={handleOpenChange}>
-        <SheetContent
-          side="bottom"
-          className={`${sheetHeight} rounded-t-2xl px-0 pb-0 z-30`}
-        >
-          {/* Drag handle */}
-          <div className="w-8 h-1 bg-stone-300 rounded-full mx-auto mt-3 mb-2" />
-
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogContent className="border-2 border-border p-0 max-h-[85vh] overflow-hidden sm:max-w-lg">
           {/* 2-step progress */}
-          <div className="flex justify-center gap-6 mb-3">
+          <div className="flex justify-center gap-6 pt-5 pb-2">
             {(["Photo", "Review"] as const).map((label, i) => (
               <div key={label} className="flex flex-col items-center gap-1">
                 <div
-                  className={`h-2 w-2 rounded-full transition-transform duration-200 ${
+                  className={`h-2 w-2 transition-transform duration-200 ${
                     i === step
-                      ? "bg-amber-500 scale-110"
+                      ? "scale-110 bg-primary"
                       : i < step
-                      ? "bg-stone-500"
-                      : "bg-stone-300"
+                      ? "bg-muted-foreground"
+                      : "bg-border"
                   }`}
                 />
-                <span className={`text-xs ${i === step ? "font-semibold text-amber-600" : "text-stone-400"}`}>
+                <span className={`text-xs font-bold uppercase tracking-wider ${
+                  i === step ? "text-primary" : "text-muted-foreground"
+                }`}>
                   {label}
                 </span>
               </div>
@@ -183,20 +172,20 @@ export function ResolveSheet({
 
           {/* Step 0: Photo capture */}
           {step === 0 && (
-            <div className="flex flex-col gap-3 px-4 h-[calc(100%-5rem)] overflow-y-auto">
-              <p className="text-base font-semibold text-stone-900">Resolve issue</p>
+            <div className="flex flex-col gap-3 overflow-y-auto px-4 pb-4">
+              <p className="text-base font-bold text-foreground">Resolve issue</p>
 
-              <div className="relative flex-1 min-h-[160px] rounded-lg bg-stone-100 overflow-hidden flex items-center justify-center">
+              <div className="relative flex min-h-[180px] items-center justify-center overflow-hidden border-2 border-border bg-muted">
                 {photoPreview ? (
-                  <img src={photoPreview} className="w-full h-full object-cover rounded-lg" alt="Resolution photo" />
+                  <img src={photoPreview} className="h-full w-full object-cover" alt="Resolution photo" />
                 ) : (
-                  <p className="text-xs text-stone-400">
+                  <p className="text-xs text-muted-foreground">
                     {compressing ? "Optimizing..." : "Take or select a photo"}
                   </p>
                 )}
                 {compressing && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-white/60">
-                    <p className="text-xs text-stone-600">Optimizing...</p>
+                  <div className="absolute inset-0 flex items-center justify-center bg-background/60">
+                    <p className="text-xs text-muted-foreground">Optimizing...</p>
                   </div>
                 )}
               </div>
@@ -220,40 +209,40 @@ export function ResolveSheet({
               {!photoPreview ? (
                 <div className="flex gap-2">
                   <Button
-                    className="flex-1 bg-amber-500 hover:bg-amber-600 text-white text-sm"
+                    className="flex-1 border-2 border-primary bg-primary text-sm font-bold uppercase tracking-widest text-primary-foreground hover:bg-primary/90"
                     onClick={() => cameraRef.current?.click()}
                     disabled={compressing}
                   >
-                    <Camera className="h-4 w-4 mr-2" />
+                    <Camera className="mr-2 h-4 w-4" />
                     Take photo
                   </Button>
                   <Button
                     variant="outline"
-                    className="flex-1 text-sm"
+                    className="flex-1 border-2 border-border text-sm font-bold uppercase tracking-widest text-foreground hover:bg-muted"
                     onClick={() => galleryRef.current?.click()}
                     disabled={compressing}
                   >
-                    <ImageIcon className="h-4 w-4 mr-2" />
+                    <ImageIcon className="mr-2 h-4 w-4" />
                     Choose from gallery
                   </Button>
                 </div>
               ) : (
                 <Button
                   variant="outline"
-                  className="self-start text-sm"
+                  className="self-start border-2 border-border text-sm font-bold uppercase tracking-widest text-foreground hover:bg-muted"
                   onClick={() => {
                     if (photoPreview) URL.revokeObjectURL(photoPreview);
                     setPhotoFile(null);
                     setPhotoPreview(null);
                   }}
                 >
-                  <RotateCcw className="h-4 w-4 mr-2" />
+                  <RotateCcw className="mr-2 h-4 w-4" />
                   Retake
                 </Button>
               )}
 
               <Button
-                className="self-end bg-amber-500 hover:bg-amber-600 text-white"
+                className="self-end border-2 border-primary bg-primary font-bold uppercase tracking-widest text-primary-foreground hover:bg-primary/90"
                 disabled={!photoFile}
                 onClick={() => setStep(1)}
               >
@@ -264,8 +253,8 @@ export function ResolveSheet({
 
           {/* Step 1: AI comparison + confirm */}
           {step === 1 && (
-            <div className="flex flex-col gap-3 px-4 h-[calc(100%-5rem)] overflow-y-auto">
-              <p className="text-base font-semibold text-stone-900">Review fix</p>
+            <div className="flex flex-col gap-3 overflow-y-auto px-4 pb-4">
+              <p className="text-base font-bold text-foreground">Review fix</p>
 
               {/* Before/After photos */}
               <div className="flex gap-2">
@@ -274,20 +263,20 @@ export function ResolveSheet({
                   { label: "After", src: photoPreview },
                 ].map(({ label, src }) => (
                   <div key={label} className="flex-1">
-                    <p className="text-xs text-stone-500 mb-1">{label}</p>
+                    <p className="mb-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
                     {aiLoading ? (
-                      <Skeleton className="w-full aspect-square rounded-md bg-amber-200" />
+                      <Skeleton className="aspect-square w-full bg-muted" />
                     ) : src ? (
                       <img
                         src={src}
-                        className={`w-full aspect-square object-cover rounded-md border-2 ${
-                          aiResult?.match ? "border-green-300" : aiResult ? "border-amber-300" : "border-stone-200"
+                        className={`aspect-square w-full border-2 object-cover ${
+                          aiResult?.match ? "border-emerald-500" : aiResult ? "border-primary" : "border-border"
                         }`}
                         alt={label}
                       />
                     ) : (
-                      <div className="w-full aspect-square bg-stone-100 rounded-md flex items-center justify-center">
-                        <p className="text-xs text-stone-400">No photo</p>
+                      <div className="flex aspect-square w-full items-center justify-center bg-muted">
+                        <p className="text-xs text-muted-foreground">No photo</p>
                       </div>
                     )}
                   </div>
@@ -297,42 +286,42 @@ export function ResolveSheet({
               {/* AI result badge */}
               {aiLoading ? (
                 <div className="flex flex-col gap-1.5">
-                  <Skeleton className="h-3.5 w-3/4 bg-amber-200" />
-                  <Skeleton className="h-3 w-1/2 bg-amber-200" />
+                  <Skeleton className="h-3.5 w-3/4 bg-muted" />
+                  <Skeleton className="h-3 w-1/2 bg-muted" />
                 </div>
               ) : aiResult && (
                 <div
-                  className={`flex items-start gap-2 rounded-lg px-3 py-2 text-xs ${
+                  className={`flex items-start gap-2 border-2 px-3 py-2 text-xs ${
                     aiResult.match
-                      ? "bg-green-100 text-green-700"
-                      : "bg-amber-100 text-amber-700"
+                      ? "border-emerald-500 bg-emerald-500/10 text-emerald-400"
+                      : "border-primary bg-primary/10 text-foreground"
                   }`}
                 >
                   {aiResult.match ? (
-                    <CheckCircle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
+                    <CheckCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
                   ) : (
-                    <AlertTriangle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-primary" />
                   )}
                   <div>
-                    <p className="font-semibold">
-                      {aiResult.match ? "✓ Fix confirmed" : "⚠ Photos differ"}
+                    <p className="font-bold">
+                      {aiResult.match ? "Fix confirmed" : "Photos differ"}
                     </p>
                     <p className="text-[11px] opacity-90">{aiResult.explanation}</p>
                   </div>
                 </div>
               )}
 
-              <div className="flex gap-2 mt-auto">
-                <Button variant="outline" className="flex-1 text-sm" onClick={() => setStep(0)}>
+              <div className="flex gap-2 pt-2">
+                <Button variant="outline" className="flex-1 border-2 border-border font-bold uppercase tracking-widest text-foreground hover:bg-muted" onClick={() => setStep(0)}>
                   Back
                 </Button>
                 <Button
-                  className="flex-1 bg-amber-500 hover:bg-amber-600 text-white text-sm"
+                  className="flex-1 border-2 border-primary bg-primary font-bold uppercase tracking-widest text-primary-foreground hover:bg-primary/90"
                   disabled={submitting}
                   onClick={handleConfirmResolve}
                 >
                   {submitting ? (
-                    <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Resolving...</>
+                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Resolving...</>
                   ) : (
                     "Confirm resolve"
                   )}
@@ -340,22 +329,23 @@ export function ResolveSheet({
               </div>
             </div>
           )}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       {/* Discard dialog */}
       <Dialog open={discardDialogOpen} onOpenChange={(o) => setDiscardDialogOpen(o)}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="sm:max-w-sm border-2 border-border">
           <DialogHeader>
-            <DialogTitle>Discard resolution?</DialogTitle>
-            <DialogDescription>Your photo and review will not be saved.</DialogDescription>
+            <DialogTitle className="text-foreground">Discard resolution?</DialogTitle>
+            <DialogDescription className="text-muted-foreground">Your photo and review will not be saved.</DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-col-reverse sm:flex-row gap-2">
-            <Button variant="outline" onClick={() => setDiscardDialogOpen(false)}>
+            <Button variant="outline" className="border-2 border-border font-bold uppercase tracking-widest" onClick={() => setDiscardDialogOpen(false)}>
               Keep editing
             </Button>
             <Button
               variant="destructive"
+              className="font-bold uppercase tracking-widest"
               onClick={() => {
                 setDiscardDialogOpen(false);
                 if (photoPreview) URL.revokeObjectURL(photoPreview);

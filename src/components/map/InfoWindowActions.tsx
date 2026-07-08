@@ -144,24 +144,21 @@ export function InfoWindowActions({
         {localCount > 0 && (
           <p className="text-[10px] text-stone-500 text-center">{localCount}/3 upvotes</p>
         )}
-        {userId === issue.reporterId && (
-          <>
-            <Button
-              size="sm"
-              variant="outline"
-              className="w-full text-xs h-8 mt-1"
-              onClick={() => setLetterSheetOpen(true)}
-            >
-              <FileText className="h-3.5 w-3.5 mr-1.5" />
-              Generate complaint letter
-            </Button>
-            <ComplaintLetterSheet
-              issueId={issue.id}
-              open={letterSheetOpen}
-              onOpenChange={setLetterSheetOpen}
-            />
-          </>
-        )}
+        
+        <Button
+          size="sm"
+          variant="outline"
+          className="w-full text-xs h-8 mt-1"
+          onClick={() => setLetterSheetOpen(true)}
+        >
+          <FileText className="h-3.5 w-3.5 mr-1.5" />
+          Generate complaint letter
+        </Button>
+        <ComplaintLetterSheet
+          issueId={issue.id}
+          open={letterSheetOpen}
+          onOpenChange={setLetterSheetOpen}
+        />
       </div>
     );
   }
