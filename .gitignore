@@ -5,6 +5,7 @@
 /.pnp
 .pnp.js
 .yarn/install-state.gz
+
 # testing
 /coverage
 
@@ -20,6 +21,8 @@
 *.pem
 *.md
 .ignore
+.fallow/
+fallow-report.json
 
 # debug
 npm-debug.log*
